@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Slider } from '@/components/ui/slider';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -48,7 +49,7 @@ function FeedbackFormContent({
         <div className="flex justify-between items-center">
           <label className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>Overall Rating</label>
           <span
-            className="rc-mono text-[12px] font-semibold px-2.5 py-1 rounded-full"
+            className="rc-mono text-[14px] font-semibold px-2.5 py-1 rounded-full"
             style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}
           >
             {rating[0]}/10
@@ -62,7 +63,7 @@ function FeedbackFormContent({
         <div className="flex justify-between items-center">
           <label className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>Effort Level (RPE)</label>
           <span
-            className="rc-mono text-[12px] font-semibold px-2.5 py-1 rounded-full"
+            className="rc-mono text-[14px] font-semibold px-2.5 py-1 rounded-full"
             style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}
           >
             {effort[0]}/10
@@ -82,7 +83,7 @@ function FeedbackFormContent({
                 key={opt}
                 type="button"
                 onClick={() => setFeeling(opt.toLowerCase())}
-                className="rc-mono px-3.5 py-[7px] rounded-full text-[11px] font-medium transition-colors"
+                className="rc-mono px-4 py-[7px] rounded-full text-[13px] font-medium transition-colors"
                 // Inline hex colors instead of var(--rc-ink) so iOS Safari
                 // can't lose the selected pill's contrast through Radix
                 // portals. -WebkitTextFillColor forces the white text even
@@ -90,14 +91,14 @@ function FeedbackFormContent({
                 style={{
                   WebkitAppearance: 'none',
                   appearance: 'none',
-                  background: isSelected ? '#0E0F0C' : '#FBFAF6',
-                  color: isSelected ? '#FFFFFF' : '#6B6C66',
-                  WebkitTextFillColor: isSelected ? '#FFFFFF' : '#6B6C66',
-                  border: `1px solid ${isSelected ? '#0E0F0C' : 'rgba(14,15,12,0.08)'}`,
-                  letterSpacing: '0.06em',
+                  background: isSelected ? 'var(--rc-ink)' : 'var(--rc-surface-2)',
+                  color: isSelected ? '#FFFFFF' : 'var(--rc-ink-3)',
+                  WebkitTextFillColor: isSelected ? '#FFFFFF' : 'var(--rc-ink-3)',
+                  border: `1px solid ${isSelected ? 'var(--rc-ink)' : 'var(--rc-line)'}`,
+                  
                 }}
               >
-                {opt.toUpperCase()}
+                {opt}
               </button>
             );
           })}
@@ -121,18 +122,18 @@ function FeedbackFormContent({
                 key={value}
                 type="button"
                 onClick={() => setPreRunFeeling(preRunFeeling === value ? '' : value)}
-                className="rc-mono px-3.5 py-[7px] rounded-full text-[11px] font-medium transition-colors"
+                className="rc-mono px-4 py-[7px] rounded-full text-[13px] font-medium transition-colors"
                 style={{
                   WebkitAppearance: 'none',
                   appearance: 'none',
-                  background: isSelected ? '#0E0F0C' : '#FBFAF6',
-                  color: isSelected ? '#FFFFFF' : '#6B6C66',
-                  WebkitTextFillColor: isSelected ? '#FFFFFF' : '#6B6C66',
-                  border: `1px solid ${isSelected ? '#0E0F0C' : 'rgba(14,15,12,0.08)'}`,
-                  letterSpacing: '0.06em',
+                  background: isSelected ? 'var(--rc-ink)' : 'var(--rc-surface-2)',
+                  color: isSelected ? '#FFFFFF' : 'var(--rc-ink-3)',
+                  WebkitTextFillColor: isSelected ? '#FFFFFF' : 'var(--rc-ink-3)',
+                  border: `1px solid ${isSelected ? 'var(--rc-ink)' : 'var(--rc-line)'}`,
+                  
                 }}
               >
-                {label.toUpperCase()}
+                {label}
               </button>
             );
           })}
@@ -152,19 +153,19 @@ function FeedbackFormContent({
               key={value}
               type="button"
               onClick={() => setFollowedPlan(followedPlan === value ? '' : value)}
-              className="flex-1 rc-mono py-[9px] rounded-xl text-[11px] font-medium transition-colors"
+              className="flex-1 rc-mono py-[9px] rounded-xl text-[13px] font-medium transition-colors"
               style={{
                 background: followedPlan === value
-                  ? value === 'yes' ? 'oklch(0.96 0.08 150)' : value === 'no' ? 'oklch(0.95 0.05 25)' : 'oklch(0.96 0.05 75)'
+                  ? value === 'yes' ? 'var(--rc-good-soft)' : value === 'no' ? 'var(--rc-bad-soft)' : 'var(--rc-amber-soft)'
                   : 'var(--rc-surface-2)',
                 color: followedPlan === value
-                  ? value === 'yes' ? '#059669' : value === 'no' ? 'var(--rc-bad)' : 'oklch(0.50 0.13 75)'
+                  ? value === 'yes' ? 'var(--rc-good)' : value === 'no' ? 'var(--rc-bad)' : 'var(--rc-amber)'
                   : 'var(--rc-ink-3)',
                 border: `1px solid ${followedPlan === value ? 'transparent' : 'var(--rc-line)'}`,
-                letterSpacing: '0.06em',
+                
               }}
             >
-              {label.toUpperCase()}
+              {label}
             </button>
           ))}
         </div>
@@ -193,16 +194,16 @@ function FeedbackFormContent({
       <div
         className="sticky bottom-0 left-0 right-0 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] -mx-1 px-1"
         style={{
-          background: 'linear-gradient(to top, var(--rc-surface) 75%, transparent)',
+          background: 'var(--rc-surface)',
         }}
       >
         {submitError && (
           <div
-            className="mb-2 text-xs px-3 py-2 rounded-lg"
+            className="mb-2 text-[13px] px-3 py-2 rounded-lg"
             style={{
-              background: 'oklch(0.96 0.05 25)',
+              background: 'var(--rc-bad-soft)',
               color: 'var(--rc-bad)',
-              border: '1px solid oklch(0.88 0.07 25)',
+              border: '1px solid var(--rc-bad-soft)',
             }}
           >
             Couldn&apos;t save: {submitError}
@@ -215,7 +216,7 @@ function FeedbackFormContent({
           style={{
             WebkitAppearance: 'none',
             appearance: 'none',
-            background: '#2563EB',
+            background: 'var(--rc-blue)',
             color: '#FFFFFF',
             WebkitTextFillColor: '#FFFFFF',
           }}
@@ -416,7 +417,7 @@ export default function LogRunsPage() {
     if (!ts) return null;
     const d = new Date(ts);
     if (isNaN(d.getTime())) return null;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+    return d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
   };
 
   const handleRunSelect = (runId: string) => {
@@ -455,10 +456,10 @@ export default function LogRunsPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-10 w-48" style={{ background: 'rgba(14,15,12,0.06)' }} />
-        <Skeleton className="h-10 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
+        <Skeleton className="h-10 w-48" style={{ background: 'var(--rc-line)' }} />
+        <Skeleton className="h-10 w-full" style={{ background: 'var(--rc-line)' }} />
         {[...Array(6)].map((_, i) => (
-          <Skeleton key={i} className="h-16 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
+          <Skeleton key={i} className="h-16 w-full" style={{ background: 'var(--rc-line)' }} />
         ))}
       </div>
     );
@@ -467,27 +468,7 @@ export default function LogRunsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <div className="rc-kicker flex items-center gap-2.5 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
-          LOG RUNS
-        </div>
-        <h1
-          className="text-[36px] md:text-[44px] font-bold leading-[1.05]"
-          style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
-        >
-          Run feedback,{' '}
-          <span
-            className="font-normal italic"
-            style={{ fontFamily: 'var(--font-serif, Georgia, serif)', color: 'var(--rc-ink-2)' }}
-          >
-            post-run.
-          </span>
-        </h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--rc-ink-3)' }}>
-          Record your post-run feedback and ratings.
-        </p>
-      </div>
+      <PageHeader title="Log" sub="Say how each run felt. The coach reads it." />
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Run Selector */}
@@ -520,7 +501,7 @@ export default function LogRunsPage() {
                       gridTemplateColumns: '36px 1fr auto',
                       borderBottom: '1px solid var(--rc-line)',
                       background: justSaved
-                        ? 'oklch(0.96 0.08 150)'
+                        ? 'var(--rc-good-soft)'
                         : isSelected
                           ? 'var(--rc-blue-soft)'
                           : 'transparent',
@@ -530,14 +511,14 @@ export default function LogRunsPage() {
                     {logged && (
                       <span
                         className="absolute left-0 top-0 bottom-0 w-[3px]"
-                        style={{ background: 'var(--rc-good, #10B981)' }}
+                        style={{ background: 'var(--rc-good)' }}
                       />
                     )}
                     <div
                       className="w-9 h-9 rounded-[10px] grid place-items-center"
                       style={{
-                        background: isSelected ? 'var(--rc-blue)' : logged ? 'oklch(0.96 0.08 150)' : 'oklch(0.96 0.04 240)',
-                        color: isSelected ? '#fff' : logged ? '#059669' : 'var(--rc-blue-deep)',
+                        background: isSelected ? 'var(--rc-blue)' : logged ? 'var(--rc-good-soft)' : 'var(--rc-blue-soft)',
+                        color: isSelected ? '#fff' : logged ? 'var(--rc-good)' : 'var(--rc-blue-deep)',
                       }}
                     >
                       {logged ? <CheckCircle className="w-4 h-4" /> : <Activity className="w-4 h-4" />}
@@ -551,31 +532,31 @@ export default function LogRunsPage() {
                           // Strong pill only on the row we *just* saved this
                           // session, so the user can tell new from old.
                           <span
-                            className="rc-mono text-[9px] px-2 py-0.5 rounded-full font-semibold"
-                            style={{ background: '#059669', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', letterSpacing: '0.06em' }}
+                            className="rc-mono text-[13px] px-2 py-0.5 rounded-full font-semibold"
+                            style={{ background: 'var(--rc-good)', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
                           >
-                            JUST SAVED
+                            Just saved
                           </span>
                         )}
                         {logged && !justSaved && (
                           <span
-                            className="rc-mono text-[9px] px-1.5 py-0.5 rounded-full font-semibold"
-                            style={{ background: 'oklch(0.96 0.08 150)', color: '#059669', letterSpacing: '0.06em' }}
+                            className="rc-mono text-[13px] px-1.5 py-0.5 rounded-full font-semibold"
+                            style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}
                             title={loggedOn ? `Feedback saved on ${loggedOn}` : undefined}
                           >
-                            LOGGED{loggedOn ? ` · ${loggedOn}` : ''}
+                            Logged{loggedOn ? ` · ${loggedOn}` : ''}
                           </span>
                         )}
                       </div>
-                      <div className="rc-mono text-[11px] uppercase mt-0.5" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.06em' }}>
-                        {new Date(run.date).toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()} · {new Date(run.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
+                      <div className="rc-mono text-[13px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
+                        {new Date(run.date).toLocaleDateString('en-GB', { weekday: 'short' })} · {new Date(run.date).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="rc-mono font-semibold text-[16px]" style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--rc-ink)' }}>
-                        {run.distance_km.toFixed(1)}<span className="text-[11px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>km</span>
+                        {run.distance_km.toFixed(1)}<span className="text-[13px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>km</span>
                       </div>
-                      <div className="rc-mono text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>{run.avg_pace_str || '-'}</div>
+                      <div className="rc-mono text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>{run.avg_pace_str || '-'}</div>
                       <VertBadge gainM={run.elevation_gain_m} distanceKm={run.distance_km} showAbsent className="mt-0.5" />
                     </div>
                   </div>
@@ -586,7 +567,7 @@ export default function LogRunsPage() {
             <div className="flex flex-col items-center justify-center py-16" style={{ color: 'var(--rc-ink-3)' }}>
               <ClipboardList className="w-10 h-10 mb-3" style={{ color: 'var(--rc-ink-4)' }} />
               <p className="text-sm font-medium">No runs available to log</p>
-              <p className="text-xs mt-1">Sync from Strava to see your recent runs.</p>
+              <p className="text-[13px] mt-1">Sync from Strava to see your recent runs.</p>
             </div>
           )}
         </div>
@@ -598,7 +579,7 @@ export default function LogRunsPage() {
               <div className="rc-kicker mb-1">Feedback</div>
               <h3 className="text-[18px] font-bold" style={{ letterSpacing: '-0.015em', color: 'var(--rc-ink)' }}>How did it feel?</h3>
             </div>
-            <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'oklch(0.42 0.10 150)' }}>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}>
               <Save className="w-4 h-4" />
             </div>
           </div>
@@ -610,24 +591,24 @@ export default function LogRunsPage() {
 
       {/* Mobile Feedback Sheet */}
       <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
-        <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl overflow-y-auto">
+        <SheetContent side="bottom" className="h-[88dvh] rounded-t-[24px] overflow-y-auto gap-0" style={{ background: 'var(--rc-surface)' }}>
           <SheetHeader className="pb-4">
             <div className="flex items-center justify-between">
               <SheetTitle className="flex items-center gap-2">
-                <div className="p-2 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'oklch(0.42 0.10 150)' }}>
+                <div className="p-2 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}>
                   <Save className="w-4 h-4" />
                 </div>
-                <span style={{ color: 'var(--rc-ink)' }}>Run Feedback</span>
+                <span style={{ color: 'var(--rc-ink)' }}>How did it feel?</span>
               </SheetTitle>
             </div>
             {selectedRun && (
               <p className="text-sm" style={{ color: 'var(--rc-ink-3)' }}>
-                {runs.find(r => r.id === selectedRun)?.workout_name || 'Run'} - {' '}
+                {runs.find(r => r.id === selectedRun)?.workout_name || 'Run'},{' '}
                 {runs.find(r => r.id === selectedRun)?.distance_km?.toFixed(1)} km
               </p>
             )}
           </SheetHeader>
-          <div className="pb-8">
+          <div className="px-4 pb-8">
             <FeedbackFormContent {...formProps} />
           </div>
         </SheetContent>

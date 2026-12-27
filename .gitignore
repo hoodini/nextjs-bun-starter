@@ -75,3 +75,6 @@ test-plan-builder*.json
 test-plan-output*.json
 test-season*.json
 garmin-probe/
+
+# Local UI check screenshots
+ui-shots/

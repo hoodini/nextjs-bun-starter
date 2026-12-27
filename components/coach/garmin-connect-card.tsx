@@ -281,7 +281,7 @@ export function GarminConnectCard() {
                   <div className="space-y-2">
                     <label className="text-sm font-medium" htmlFor="garmin-expiry">Key expires on</label>
                     <Input id="garmin-expiry" type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       The expiry you chose when creating the key (30, 90, 180 or 365 days). Garmin does not report it.
                     </p>
                   </div>
@@ -319,7 +319,7 @@ export function GarminConnectCard() {
                 <>
                 <div className="space-y-2 rounded-md border p-3">
                   <p className="text-sm font-medium">Import history</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     Fills older days so recovery can be compared against your own normal. About 35 seconds per month; keep this page open.
                   </p>
                   <div className="flex gap-2">
@@ -340,10 +340,10 @@ export function GarminConnectCard() {
                     </Button>
                   </div>
                   {progress?.message && !progress.finished && (
-                    <p className="text-xs text-muted-foreground">{progress.message}</p>
+                    <p className="text-[13px] text-muted-foreground">{progress.message}</p>
                   )}
                   {progress?.finished && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       {progress.message ?? `Done: ${progress.days} days with Garmin data imported.`}
                     </p>
                   )}

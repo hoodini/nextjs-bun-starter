@@ -14,8 +14,8 @@ export function PlanBuildProgress({ build }: { build: PlanBuildView }) {
   const failed = build.stage === 'failed';
   return (
     <div className="rounded-xl p-4 space-y-3" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
-      <div className="flex items-center justify-between text-xs rc-mono" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>
-        <span>{failed ? 'BUILD FAILED' : build.stage === 'done' ? 'PLAN READY' : 'BUILDING YOUR PLAN'}</span>
+      <div className="flex items-center justify-between text-[13px] rc-mono" style={{ color: 'var(--rc-ink-3)' }}>
+        <span>{failed ? 'Build failed' : build.stage === 'done' ? 'Plan ready' : 'Building your plan'}</span>
         <span>{build.seconds}s</span>
       </div>
 
@@ -25,12 +25,12 @@ export function PlanBuildProgress({ build }: { build: PlanBuildView }) {
           return (
             <li key={step.stage} className="flex gap-2.5">
               <span className="mt-0.5 shrink-0">
-                {state === 'done' && <CheckCircle2 className="w-4 h-4" style={{ color: 'oklch(0.55 0.13 150)' }} />}
+                {state === 'done' && <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--rc-good)' }} />}
                 {state === 'active' && <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--rc-blue)' }} />}
-                {state === 'failed' && <AlertTriangle className="w-4 h-4" style={{ color: 'oklch(0.55 0.18 25)' }} />}
+                {state === 'failed' && <AlertTriangle className="w-4 h-4" style={{ color: 'var(--rc-bad)' }} />}
                 {state === 'pending' && <Circle className="w-4 h-4" style={{ color: 'var(--rc-ink-4)' }} />}
               </span>
-              <div className="min-w-0 flex-1 text-[13px]" style={{ color: state === 'pending' ? 'var(--rc-ink-4)' : 'var(--rc-ink)' }}>
+              <div className="min-w-0 flex-1 text-[14px]" style={{ color: state === 'pending' ? 'var(--rc-ink-4)' : 'var(--rc-ink)' }}>
                 <div className="font-medium">
                   {step.title}
                   {step.stage === 'checked' && build.reviewRound > 0 && state === 'active' && (
@@ -45,7 +45,7 @@ export function PlanBuildProgress({ build }: { build: PlanBuildView }) {
       </ol>
 
       {build.error && (
-        <p className="text-[12px]" style={{ color: failed ? 'oklch(0.50 0.18 25)' : 'var(--rc-ink-3)' }}>
+        <p className="text-[14px]" style={{ color: failed ? 'var(--rc-bad)' : 'var(--rc-ink-3)' }}>
           {build.error}{failed && ' Nothing was saved; your current plan is unchanged.'}
         </p>
       )}
@@ -60,22 +60,22 @@ function StepDetail({ build, stage: rawStage, state }: { build: PlanBuildView; s
   const stage = build.kind === 'season' && rawStage === 'outlined' ? 'written' : rawStage;
   switch (stage) {
     case 'created':
-      if (!build.research) return <p className="text-[12px]" style={muted}>Measuring recent load, climbing and run days; searching the books need by need…</p>;
+      if (!build.research) return <p className="text-[14px]" style={muted}>Measuring recent load, climbing and run days; searching the books need by need…</p>;
       return (
-        <div className="text-[12px] space-y-0.5" style={muted}>
+        <div className="text-[14px] space-y-0.5" style={muted}>
           {build.research.needs.map((n) => (
             <div key={n.need}>{n.need} — {n.sources.length ? n.sources.join(', ') : 'no match'}</div>
           ))}
           {build.research.references.length > 0 && <div>Reference plans: {build.research.references.join(', ')}</div>}
-          {build.athleteNotes.map((n) => <div key={n} style={{ color: 'oklch(0.50 0.13 75)' }}>⚠ {n}</div>)}
+          {build.athleteNotes.map((n) => <div key={n} style={{ color: 'var(--rc-amber)' }}>⚠ {n}</div>)}
         </div>
       );
     case 'prepared':
-      if (!build.outline) return <p className="text-[12px]" style={muted}>{build.kind === 'season'
+      if (!build.outline) return <p className="text-[14px]" style={muted}>{build.kind === 'season'
         ? 'Deciding phases, weekly ranges, exit criteria and season decisions (1-3 min).'
         : 'Deciding phases, weekly targets and the strength programme. The longest step (1-3 min).'}</p>;
       return (
-        <div className="text-[12px] space-y-1" style={muted}>
+        <div className="text-[14px] space-y-1" style={muted}>
           <div className="font-medium" style={{ color: 'var(--rc-ink-2)' }}>{build.outline.planName}</div>
           <div>{build.outline.rationale}</div>
           <div>{build.outline.phases.map((p) => `${p.name} (wk ${p.weeks})`).join(' → ')}</div>
@@ -83,25 +83,25 @@ function StepDetail({ build, stage: rawStage, state }: { build: PlanBuildView; s
       );
     case 'outlined':
       return state === 'active'
-        ? <p className="text-[12px]" style={muted}>Each phase written by its own coach against the outline, at the same time.</p>
+        ? <p className="text-[14px]" style={muted}>Each phase written by its own coach against the outline, at the same time.</p>
         : null;
     case 'written':
-      if (!build.checks) return <p className="text-[12px]" style={muted}>{build.kind === 'season'
+      if (!build.checks) return <p className="text-[14px]" style={muted}>{build.kind === 'season'
         ? 'Covers the season, ends on race week, starts from your load, no leaps, reaches the race demand…'
         : 'Ramp rates, training days, strength placement, recovery weeks, taper, targets…'}</p>;
       return (
-        <p className="text-[12px]" style={muted}>
+        <p className="text-[14px]" style={muted}>
           {build.checks.errors === 0 ? 'All rules pass' : `${build.checks.errors} rule problem(s) left`}
           {build.checks.repairedWeeks.length > 0 && ` · rewrote ${build.kind === 'season' ? 'phase' : 'week'} ${build.checks.repairedWeeks.join(', ')} to fix breaks`}
           {build.checks.warnings > 0 && ` · ${build.checks.warnings} note(s)`}
         </p>
       );
     case 'checked':
-      if (build.reviews.length === 0) return <p className="text-[12px]" style={muted}>{build.kind === 'season'
+      if (build.reviews.length === 0) return <p className="text-[14px]" style={muted}>{build.kind === 'season'
         ? 'Phase joins, separate tracks for km / climbing / descent, reachable exit criteria, season vs race.'
         : 'Phase joins, recovery alignment, weeks vs outline, plan vs race.'}</p>;
       return (
-        <div className="text-[12px] space-y-1" style={muted}>
+        <div className="text-[14px] space-y-1" style={muted}>
           {build.reviews.map((r) => (
             <div key={r.round}>
               Round {r.round}: {r.mustFix > 0 ? `${r.mustFix} thing(s) to fix` : 'fits together'} — {r.summary}

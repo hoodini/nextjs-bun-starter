@@ -23,6 +23,7 @@
 
 import { useEffect, useState } from 'react';
 import { Check, AlertTriangle, XCircle, BarChart3, Info, Minus } from 'lucide-react';
+import { fmtDate } from '@/lib/coach/visual-model';
 
 type ScoreColour = 'good' | 'warn' | 'bad';
 
@@ -49,9 +50,9 @@ interface Scorecard {
 }
 
 const COLOURS: Record<ScoreColour, { dot: string; bg: string; fg: string; Icon: typeof Check }> = {
-  good: { dot: 'oklch(0.62 0.14 150)', bg: 'oklch(0.96 0.04 150)', fg: 'oklch(0.38 0.10 150)', Icon: Check },
-  warn: { dot: 'oklch(0.75 0.14 75)', bg: 'oklch(0.96 0.05 75)', fg: 'oklch(0.45 0.12 75)', Icon: AlertTriangle },
-  bad: { dot: 'oklch(0.60 0.18 25)', bg: 'oklch(0.96 0.04 25)', fg: 'oklch(0.45 0.15 25)', Icon: XCircle },
+  good: { dot: 'var(--rc-good)', bg: 'var(--rc-good-soft)', fg: 'var(--rc-good)', Icon: Check },
+  warn: { dot: 'var(--rc-amber)', bg: 'var(--rc-amber-soft)', fg: 'var(--rc-amber)', Icon: AlertTriangle },
+  bad: { dot: 'var(--rc-bad)', bg: 'var(--rc-bad-soft)', fg: 'var(--rc-bad)', Icon: XCircle },
 };
 
 export function WeeklyScorecard() {
@@ -76,9 +77,9 @@ export function WeeklyScorecard() {
         </h3>
         {/* Sample size travels with the card: three rows over 2 runs is a
             different object from three rows over 5, and nothing else says so. */}
-        <p className="rc-mono text-[10.5px] mt-1.5" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.05em' }}>
-          {card.weekLabel.toUpperCase()} · {card.runCount} RUN{card.runCount === 1 ? '' : 'S'} ·{' '}
-          {card.runsWithZones} WITH VALID ZONES · {card.weekStart} TO {card.weekEnd}
+        <p className="rc-mono text-[13px] mt-1.5" style={{ color: 'var(--rc-ink-3)' }}>
+          {card.weekLabel} · {card.runCount} run{card.runCount === 1 ? '' : 's'} ·{' '}
+          {card.runsWithZones} with heart-rate zones · {fmtDate(card.weekStart)} to {fmtDate(card.weekEnd)}
         </p>
       </div>
 
@@ -124,13 +125,13 @@ export function WeeklyScorecard() {
                     {row.axis}
                   </span>
                   <span
-                    className="rc-mono text-[11px]"
+                    className="rc-mono text-[13px]"
                     style={{ color: row.colour ? COLOURS[row.colour].fg : 'var(--rc-ink-2)' }}
                   >
                     {row.value}
                   </span>
                 </div>
-                <p className="text-xs mt-1" style={{ color: 'var(--rc-ink-3)' }}>
+                <p className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-3)' }}>
                   {row.detail}
                 </p>
 
@@ -178,14 +179,14 @@ export function WeeklyScorecard() {
                         />
                       </div>
                       <div
-                        className="flex justify-between rc-mono text-[9.5px] mt-1"
-                        style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.06em' }}
+                        className="flex justify-between rc-mono text-[13px] mt-1"
+                        style={{ color: 'var(--rc-ink-4)' }}
                       >
                         <span>P0</span>
                         <span>P50 · YOUR MEDIAN</span>
                         <span>P100</span>
                       </div>
-                      <p className="text-[10.5px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>
+                      <p className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>
                         {single
                           ? 'One run this week — a single value, not a range.'
                           : `Bar spans this week's ${row.sampleCount} runs, p${Math.round(lo)} to p${Math.round(hi)}.`}
@@ -196,7 +197,7 @@ export function WeeklyScorecard() {
 
                 {row.colourless && (
                   <p
-                    className="text-[11px] mt-2 flex gap-1.5 px-3 py-2 rounded-lg"
+                    className="text-[13px] mt-2 flex gap-1.5 px-3 py-2 rounded-lg"
                     style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)' }}
                   >
                     <Info className="w-3 h-3 shrink-0 mt-0.5" />

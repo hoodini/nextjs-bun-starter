@@ -1,55 +1,31 @@
-'use client';
-
-import { useSession } from 'next-auth/react';
+import type { Viewport } from 'next';
+import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
+import { barlow, barlowCondensed } from './fonts';
 import { CoachSidebar } from '@/components/coach/sidebar';
-import { BottomNav } from '@/components/coach/bottom-nav';
-import { Skeleton } from '@/components/ui/skeleton';
+import { MobileNav } from '@/components/coach/bottom-nav';
+import { CoachSession } from '@/components/coach/coach-session';
 import { PWAProvider } from '@/components/pwa/pwa-provider';
 
-function LoadingSkeleton() {
+export const viewport: Viewport = { themeColor: '#ECEFF1' };
+
+const theme = `runcoach-theme ${barlow.variable} ${barlowCondensed.variable}`;
+
+/** The session is read on the server, so there is no loading screen while the browser asks for it. */
+export default async function CoachLayout({ children }: { children: React.ReactNode }) {
+  const session = await getServerSession();
+  if (!session) redirect('/');
   return (
-    <div className="min-h-screen p-4 md:p-8" style={{ background: '#F4F1EA' }}>
-      <div className="space-y-4 max-w-6xl">
-        <Skeleton className="h-10 w-48 md:h-12 md:w-64" style={{ background: 'rgba(14,15,12,0.06)' }} />
-        <Skeleton className="h-4 w-64 md:w-96" style={{ background: 'rgba(14,15,12,0.06)' }} />
-        <div className="grid gap-4 grid-cols-2 md:grid-cols-4 mt-8">
-          <Skeleton className="h-28 md:h-32" style={{ background: 'rgba(14,15,12,0.06)' }} />
-          <Skeleton className="h-28 md:h-32" style={{ background: 'rgba(14,15,12,0.06)' }} />
-          <Skeleton className="h-28 md:h-32" style={{ background: 'rgba(14,15,12,0.06)' }} />
-          <Skeleton className="h-28 md:h-32" style={{ background: 'rgba(14,15,12,0.06)' }} />
+    <CoachSession session={session} themeClass={theme}>
+      <PWAProvider>
+        <div className={`min-h-screen ${theme}`}>
+          <CoachSidebar />
+          <MobileNav />
+          <main className="md:ml-[232px]">
+            <div className="px-4 pt-3 pb-28 md:px-10 md:py-8 lg:px-12 max-w-[1320px]">{children}</div>
+          </main>
         </div>
-      </div>
-    </div>
-  );
-}
-
-export default function CoachLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { data: session, status } = useSession();
-
-  if (status === 'loading') {
-    return <LoadingSkeleton />;
-  }
-
-  if (!session) {
-    redirect('/');
-  }
-
-  return (
-    <PWAProvider>
-      <div className="runcoach-theme min-h-screen">
-        <CoachSidebar />
-        <BottomNav />
-        <main className="md:ml-[248px] transition-all duration-300">
-          <div className="p-4 pb-24 md:px-14 md:py-9 md:pb-20 lg:px-14 max-w-[1480px]">
-            {children}
-          </div>
-        </main>
-      </div>
-    </PWAProvider>
+      </PWAProvider>
+    </CoachSession>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -148,12 +149,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your athlete profile and preferences.
-          </p>
-        </div>
+        <PageHeader title="Settings" sub="Your athlete profile, zones and preferences." />
         <Skeleton className="h-96 w-full" />
       </div>
     );
@@ -162,12 +158,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">
-          Manage your athlete profile and preferences.
-        </p>
-      </div>
+      <PageHeader title="Settings" sub="Your athlete profile, zones and preferences." />
 
       <Tabs defaultValue="profile" className="space-y-6">
         <TabsList>
@@ -232,7 +223,7 @@ export default function SettingsPage() {
                   onChange={(e) => setLongTermGoal(e.target.value)}
                   placeholder="e.g. 1:50 half marathon in 12 months"
                 />
-                <p className="text-xs" style={{ color: 'var(--rc-ink-4)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                   The big-picture aspiration. Stays stable for months/years.
                 </p>
               </div>
@@ -243,7 +234,7 @@ export default function SettingsPage() {
                   onChange={(e) => setActiveGoalFocus(e.target.value)}
                   placeholder="e.g. Return from break — base build → 10K"
                 />
-                <p className="text-xs" style={{ color: 'var(--rc-ink-4)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                   What your current plan is for. Changes when you start a new plan.
                   The coach anchors day-to-day advice here.
                 </p>
@@ -267,7 +258,7 @@ export default function SettingsPage() {
               <Button
                 onClick={handleSaveProfile}
                 disabled={saving}
-                className="bg-gradient-to-r from-blue-500 to-green-500 text-white"
+                className=""
               >
                 {saved ? (
                   <CheckCircle className="w-4 h-4 mr-2" />
@@ -296,42 +287,42 @@ export default function SettingsPage() {
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-gray-400" />
+                    <span className="w-3 h-3 rounded-full bg-[#BCD3F3]" />
                     Zone 1 (Recovery)
                   </label>
                   <Input value={zone1} onChange={(e) => setZone1(e.target.value)} placeholder="0-120" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-blue-400" />
+                    <span className="w-3 h-3 rounded-full bg-[#8DB3E8]" />
                     Zone 2 (Easy)
                   </label>
                   <Input value={zone2} onChange={(e) => setZone2(e.target.value)} placeholder="120-135" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-green-400" />
+                    <span className="w-3 h-3 rounded-full bg-[#5C90DA]" />
                     Zone 3 (Moderate)
                   </label>
                   <Input value={zone3} onChange={(e) => setZone3(e.target.value)} placeholder="135-150" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-yellow-400" />
+                    <span className="w-3 h-3 rounded-full bg-[#2563C9]" />
                     Zone 4 (Threshold)
                   </label>
                   <Input value={zone4} onChange={(e) => setZone4(e.target.value)} placeholder="150-165" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-orange-400" />
+                    <span className="w-3 h-3 rounded-full bg-[#1A4794]" />
                     Zone 5 (VO2max)
                   </label>
                   <Input value={zone5} onChange={(e) => setZone5(e.target.value)} placeholder="165-175" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-red-500" />
+                    <span className="w-3 h-3 rounded-full bg-[#0F2C60]" />
                     Zone 6 (Anaerobic)
                   </label>
                   <Input value={zone6} onChange={(e) => setZone6(e.target.value)} placeholder="175+" />
@@ -341,7 +332,7 @@ export default function SettingsPage() {
               <Button
                 onClick={handleSaveZones}
                 disabled={saving}
-                className="bg-gradient-to-r from-blue-500 to-green-500 text-white"
+                className=""
               >
                 {saved ? (
                   <CheckCircle className="w-4 h-4 mr-2" />

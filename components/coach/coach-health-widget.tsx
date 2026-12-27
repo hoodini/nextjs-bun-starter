@@ -65,11 +65,11 @@ export function CoachHealthWidget() {
           {scoreOk && !hasWarnings ? (
             <ShieldCheck className="w-4 h-4" style={{ color: 'var(--rc-good)' }} />
           ) : (
-            <ShieldAlert className="w-4 h-4" style={{ color: 'oklch(0.55 0.15 75)' }} />
+            <ShieldAlert className="w-4 h-4" style={{ color: 'var(--rc-amber)' }} />
           )}
           <div className="rc-kicker">Coach Health · last 7d</div>
         </div>
-        <span className="rc-mono text-[10.5px]" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.08em' }}>
+        <span className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
           ALL AI CALLS THE APP MADE
         </span>
       </div>
@@ -110,18 +110,18 @@ export function CoachHealthWidget() {
             {data.topWarnings.map(w => (
               <span
                 key={w.code}
-                className="rc-mono text-[10.5px] px-2 py-1 rounded-md"
+                className="rc-mono text-[13px] px-2 py-1 rounded-md"
                 style={{
-                  background: 'oklch(0.96 0.05 75)',
-                  color: 'oklch(0.40 0.10 75)',
-                  border: '1px solid oklch(0.90 0.06 75)',
+                  background: 'var(--rc-amber-soft)',
+                  color: 'var(--rc-amber)',
+                  border: '1px solid var(--rc-amber-soft)',
                 }}
               >
                 {w.code} <span style={{ opacity: 0.65 }}>×{w.count}</span>
               </span>
             ))}
           </div>
-          <ul className="mt-3 space-y-1 text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>
+          <ul className="mt-3 space-y-1 text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
             {data.topWarnings.filter((w) => WARNING_MEANING[w.code]).map((w) => (
               <li key={w.code}><span className="rc-mono" style={{ color: 'var(--rc-ink-2)' }}>{w.code}</span> — {WARNING_MEANING[w.code]}</li>
             ))}
@@ -148,7 +148,7 @@ function Stat({ label, value, unit, sub, subAccent, icon: Icon }: StatProps) {
       : subAccent === 'bad'
       ? 'var(--rc-bad)'
       : subAccent === 'warn'
-      ? 'oklch(0.55 0.15 75)'
+      ? 'var(--rc-amber)'
       : 'var(--rc-ink-4)';
   return (
     <div>
@@ -161,10 +161,10 @@ function Stat({ label, value, unit, sub, subAccent, icon: Icon }: StatProps) {
         style={{ letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: 'var(--rc-ink)' }}
       >
         {value}
-        {unit && <span className="text-[11px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>{unit}</span>}
+        {unit && <span className="text-[13px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>{unit}</span>}
       </div>
       {sub && (
-        <div className="text-[10.5px] mt-1 rc-mono" style={{ color: subColor, letterSpacing: '0.05em' }}>
+        <div className="text-[13px] mt-1 rc-mono" style={{ color: subColor }}>
           {sub}
         </div>
       )}

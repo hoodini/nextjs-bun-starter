@@ -1,12 +1,13 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { Target, ChevronLeft, ChevronRight, Sparkles, Calendar, Home, CheckCircle2, Mountain } from 'lucide-react';
+import { Target, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import type { TrainingPlan, PlanWeek, Workout } from '@/lib/db/types';
-import { isWorkoutToday, sortWorkoutsByDay } from '@/lib/utils/week-calculator';
+import type { TrainingPlan, PlanWeek } from '@/lib/db/types';
+import { planStartDate } from '@/lib/utils/plan-start';
 import { StrengthWorkout } from '@/components/coach/strength-workout';
-import { WorkoutCard, getWorkoutTagClass } from '@/components/coach/workout-card';
+import { PlanCalendar } from '@/components/coach/plan-calendar';
+import { PageHeader, Segmented } from '@/components/coach/ui';
 import { PushToWatch } from '@/components/coach/push-to-watch';
 import { PlanProposalCard } from '@/components/coach/plan-proposal-card';
 import { SeasonPlanPanel, type SeasonPlan } from '@/components/coach/season-plan';
@@ -100,7 +101,7 @@ export default function TrainingPlanPage() {
   const [viewingWeek, setViewingWeek] = useState(1);
   const [calculatedCurrentWeek, setCalculatedCurrentWeek] = useState(1);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<string>('season');
+  const [activeTab, setActiveTab] = useState<'season' | 'current' | 'generate'>('season');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   // Staged build progress (see lib/coach/plan-builder)
   const [build, setBuild] = useState<PlanBuildView | null>(null);
@@ -136,12 +137,6 @@ export default function TrainingPlanPage() {
       setLoading(false);
     }
   };
-
-  const jumpToCurrentWeek = () => {
-    setViewingWeek(calculatedCurrentWeek);
-  };
-
-  const isViewingCurrentWeek = viewingWeek === calculatedCurrentWeek;
 
   /**
    * Drive a staged build to completion: one request per stage, so no single
@@ -248,21 +243,6 @@ export default function TrainingPlanPage() {
     return [];
   };
 
-  const getCurrentWeekData = (): PlanWeek | null => {
-    const weeks = getPlanWeeks();
-    return weeks.find(w => w.week_number === viewingWeek) || null;
-  };
-
-  const getWeekDateRange = (weekNum: number): string => {
-    if (!activePlan?.start_date) return '';
-    const start = new Date(activePlan.start_date);
-    start.setDate(start.getDate() + (weekNum - 1) * 7);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 6);
-    return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-  };
-
-  const weekData = getCurrentWeekData();
   const totalWeeks = activePlan?.duration_weeks || getPlanWeeks().length || 0;
   // Whether this plan programmes its own strength anywhere. Checked across the
   // whole plan, not the viewed week, so the panel does not flicker in and out
@@ -270,263 +250,37 @@ export default function TrainingPlanPage() {
   const planHasStrength = getPlanWeeks().some((w) =>
     Object.values(w.workouts ?? {}).some((wo) => !!wo?.strength),
   );
-  const planProgress = activePlan ? Math.round(((activePlan.current_week_num || 1) / (activePlan.duration_weeks || 1)) * 100) : 0;
 
   if (loading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-10 w-48" style={{ background: 'rgba(14,15,12,0.06)' }} />
-        <Skeleton className="h-32 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
-        <Skeleton className="h-64 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
+        <Skeleton className="h-10 w-48" style={{ background: 'var(--rc-line)' }} />
+        <Skeleton className="h-32 w-full" style={{ background: 'var(--rc-line)' }} />
+        <Skeleton className="h-64 w-full" style={{ background: 'var(--rc-line)' }} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <div className="rc-kicker flex items-center gap-2.5 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
-          TRAINING PLAN
-        </div>
-        <h1
-          className="text-[36px] md:text-[44px] font-bold leading-[1.05]"
-          style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
-        >
-          Your plan,{' '}
-          <span className="font-normal italic" style={{ fontFamily: 'var(--font-serif, Georgia, serif)', color: 'var(--rc-ink-2)' }}>
-            week by week.
-          </span>
-        </h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--rc-ink-3)' }}>
-          Generate and manage your AI-powered training plan.
-        </p>
-      </div>
-
-      {/* Tab Toggle */}
-      <div
-        className="inline-flex gap-[1px] rounded-full p-[3px]"
-        style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', boxShadow: 'var(--rc-shadow-1)' }}
-      >
-        {([
-          ['season', 'SEASON', false],
-          ['current', 'CURRENT PLAN', !activePlan],
-          ['generate', 'NEW PLAN', false],
-        ] as const).map(([key, label, disabled]) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            disabled={disabled}
-            className="rc-mono px-[13px] py-[7px] rounded-full text-[11px] font-medium transition-colors disabled:opacity-40"
-            style={{
-              background: activeTab === key ? 'var(--rc-ink)' : 'transparent',
-              color: activeTab === key ? '#fff' : 'var(--rc-ink-3)',
-              letterSpacing: '0.06em',
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-5 max-w-6xl">
+      <PageHeader title="Plan" sub={activePlan && activeTab === 'current' ? `${activePlan.plan_type}, ${activePlan.isAfterEnd ? 'finished' : `week ${calculatedCurrentWeek} of ${totalWeeks}`}` : undefined} />
+      <Segmented label="Plan section" value={activeTab} onChange={setActiveTab} options={[
+        { value: 'current', label: 'Calendar', disabled: !activePlan }, { value: 'season', label: 'Season' }, { value: 'generate', label: 'New plan' },
+      ]} />
 
       {/* Current Plan Tab */}
       {activeTab === 'current' && (
         <div className="space-y-6">
           {activePlan ? (
             <>
-              {/* Plan Header Hero */}
-              <div
-                className="relative rounded-[28px] overflow-hidden"
-                style={{ background: 'var(--rc-ink)', color: '#FBFAF6' }}
-              >
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: 'radial-gradient(700px 320px at 105% 110%, oklch(0.45 0.16 245 / 0.55), transparent 60%)',
-                  }}
-                />
-                <div className="relative p-8">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <div className="rc-kicker" style={{ color: 'rgba(255,255,255,0.5)' }}>
-                        <Target className="w-3.5 h-3.5 inline mr-1.5" />
-                        ACTIVE PLAN
-                      </div>
-                      <h2 className="text-[32px] font-bold mt-2" style={{ letterSpacing: '-0.025em' }}>
-                        {activePlan.plan_type}
-                      </h2>
-                      <p className="text-sm mt-1" style={{ color: 'rgba(255,255,255,0.6)' }}>
-                        Week {calculatedCurrentWeek} of {totalWeeks}
-                        {activePlan.week_info?.weekDateRange && ` · ${activePlan.week_info.weekDateRange}`}
-                      </p>
-                    </div>
-                    <span
-                      className="rc-mono text-[10.5px] font-medium px-3 py-1.5 rounded-full"
-                      style={{
-                        background: activePlan.isAfterEnd ? 'oklch(0.96 0.05 75)' : 'oklch(0.96 0.04 150)',
-                        color: activePlan.isAfterEnd ? 'oklch(0.50 0.13 75)' : 'oklch(0.42 0.10 150)',
-                        letterSpacing: '0.06em',
-                      }}
-                    >
-                      {activePlan.isAfterEnd ? 'COMPLETED' : 'ACTIVE'}
-                    </span>
-                  </div>
+              {/* Saturday's proposal, when one is waiting for a decision. */}
+              <PlanProposalCard onApplied={() => window.location.reload()} />
 
-                  {/* Progress Bar */}
-                  <div className="flex items-center gap-6 mt-6 pt-5" style={{ borderTop: '1px solid rgba(255,255,255,0.10)' }}>
-                    <div className="flex-1">
-                      <div className="flex gap-1">
-                        {Array.from({ length: totalWeeks }).map((_, i) => (
-                          <span
-                            key={i}
-                            className="flex-1 h-2 rounded-[3px]"
-                            style={{
-                              background: i < (activePlan.current_week_num || 1)
-                                ? 'var(--rc-blue)'
-                                : 'rgba(255,255,255,0.12)',
-                              boxShadow: i === (activePlan.current_week_num || 1) - 1 ? '0 0 0 3px oklch(0.58 0.17 245 / 0.25)' : 'none',
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <div className="flex justify-between mt-2 rc-mono text-[10.5px]" style={{ color: 'rgba(255,255,255,0.5)', letterSpacing: '0.1em' }}>
-                        <span>WEEK 1</span><span>WEEK {totalWeeks}</span>
-                      </div>
-                    </div>
-                    <div
-                      className="text-[48px] font-bold leading-none"
-                      style={{
-                        letterSpacing: '-0.03em',
-                        fontVariantNumeric: 'tabular-nums',
-                        background: 'linear-gradient(120deg, #fff, oklch(0.78 0.16 245))',
-                        WebkitBackgroundClip: 'text',
-                        backgroundClip: 'text',
-                        color: 'transparent',
-                      }}
-                    >
-                      {planProgress}<span className="text-[20px] ml-1" style={{ color: 'rgba(255,255,255,0.55)', WebkitTextFillColor: 'rgba(255,255,255,0.55)' }}>%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Week Navigation */}
-              <div className="rc-card p-0 overflow-hidden">
-                <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid var(--rc-line)' }}>
-                  <button
-                    disabled={viewingWeek <= 1}
-                    onClick={() => setViewingWeek(w => w - 1)}
-                    className="w-9 h-9 rounded-full grid place-items-center transition-colors disabled:opacity-30"
-                    style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" style={{ color: 'var(--rc-ink-2)' }} />
-                  </button>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <h3 className="text-[20px] font-bold" style={{ letterSpacing: '-0.02em', color: 'var(--rc-ink)' }}>
-                        Week {viewingWeek}
-                      </h3>
-                      {isViewingCurrentWeek && (
-                        <span
-                          className="rc-mono text-[10px] font-medium px-2 py-0.5 rounded-full"
-                          style={{ background: 'var(--rc-blue)', color: '#fff', letterSpacing: '0.08em' }}
-                        >
-                          CURRENT
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs mt-1" style={{ color: 'var(--rc-ink-3)' }}>{getWeekDateRange(viewingWeek)}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!isViewingCurrentWeek && (
-                      <button
-                        onClick={jumpToCurrentWeek}
-                        className="w-9 h-9 rounded-full grid place-items-center transition-colors"
-                        style={{ background: 'var(--rc-blue-soft)', border: '1px solid var(--rc-line)', color: 'var(--rc-blue-deep)' }}
-                        title="Jump to current week"
-                      >
-                        <Home className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    <button
-                      disabled={viewingWeek >= totalWeeks}
-                      onClick={() => setViewingWeek(w => w + 1)}
-                      className="w-9 h-9 rounded-full grid place-items-center transition-colors disabled:opacity-30"
-                      style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}
-                    >
-                      <ChevronRight className="w-4 h-4" style={{ color: 'var(--rc-ink-2)' }} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-6">
-                  {/* Saturday's proposal, when there is one awaiting a decision.
-                      Renders nothing on a quiet week beyond a single line, so a
-                      card never becomes something to click past unread. */}
-                  <div className="mb-5">
-                    <PlanProposalCard onApplied={() => window.location.reload()} />
-                  </div>
-
-                  {weekData?.focus && (
-                    <p
-                      className="text-sm text-center mb-5 py-2.5 px-4 rounded-xl"
-                      style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}
-                    >
-                      <strong>Focus:</strong> {weekData.focus}
-                    </p>
-                  )}
-
-                  {/* Week targets. Vert renders only when the plan prescribed
-                      it — a road plan shows km alone, exactly as before, and
-                      an absent target is never drawn as 0 m. */}
-                  {(weekData?.total_km || typeof weekData?.total_elevation_gain_m === 'number') && (
-                    <div className="flex items-center justify-center gap-4 mb-5 text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>
-                      {weekData?.total_km ? (
-                        <span className="rc-mono">{weekData.total_km} km planned</span>
-                      ) : null}
-                      {typeof weekData?.total_elevation_gain_m === 'number' && (
-                        <span className="rc-mono flex items-center gap-1" style={{ color: 'oklch(0.45 0.14 145)' }}>
-                          <Mountain className="w-3.5 h-3.5" />
-                          {weekData.total_elevation_gain_m} m climb
-                          {weekData.total_km
-                            ? ` · ${(weekData.total_elevation_gain_m / weekData.total_km).toFixed(1)} m/km`
-                            : ''}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {weekData?.workouts && Object.keys(weekData.workouts).length > 0 ? (
-                    <div className="space-y-3">
-                      {sortWorkoutsByDay(weekData.workouts).map(([day, workout]) => {
-                        const isToday = isViewingCurrentWeek && isWorkoutToday(day);
-                        return (
-                          <WorkoutCard
-                            key={day}
-                            day={day}
-                            workout={workout}
-                            isToday={isToday}
-                            variant="card"
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : activePlan.plan_json?.raw_response ? (
-                    <pre
-                      className="whitespace-pre-wrap text-xs p-4 rounded-xl overflow-auto max-h-96"
-                      style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-2)', border: '1px solid var(--rc-line)' }}
-                    >
-                      {activePlan.plan_json.raw_response}
-                    </pre>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-12" style={{ color: 'var(--rc-ink-3)' }}>
-                      <Calendar className="w-10 h-10 mb-3" style={{ color: 'var(--rc-ink-4)' }} />
-                      <p className="text-sm font-medium">No workout details available for this week.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
+              {activePlan.plan_json?.raw_response && !activePlan.plan_json.weeks ? (
+                <pre className="rc-card whitespace-pre-wrap text-[14px] p-5 overflow-auto max-h-96">{activePlan.plan_json.raw_response}</pre>
+              ) : (
+                <PlanCalendar plan={activePlan} start={planStartDate(activePlan).slice(0, 10)} raceDate={season?.race_date ?? null} raceName={season?.goal_name ?? null} onWeek={setViewingWeek} />
+              )}
 
               {/* Send this week to the watch. Hides itself when intervals.icu
                   is not connected, so it costs nothing on an unconnected
@@ -596,20 +350,20 @@ export default function TrainingPlanPage() {
             </p>
 
             {successMessage && (
-              <div className="p-3 rounded-xl text-sm flex items-center gap-2" style={{ background: 'var(--rc-good-soft)', color: 'oklch(0.42 0.10 150)' }}>
+              <div className="p-3 rounded-xl text-sm flex items-center gap-2" style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}>
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 {successMessage}
               </div>
             )}
             {error && (
-              <div className="p-3 rounded-xl text-sm" style={{ background: 'oklch(0.95 0.05 25)', color: 'var(--rc-bad)' }}>
+              <div className="p-3 rounded-xl text-sm" style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)' }}>
                 {error}
               </div>
             )}
 
             {/* Plan Type */}
             <div className="space-y-2">
-              <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Plan Type</label>
+              <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Plan Type</label>
               <select
                 value={planType}
                 onChange={(e) => setPlanType(e.target.value)}
@@ -625,7 +379,7 @@ export default function TrainingPlanPage() {
 
             {/* Duration */}
             <div className="space-y-2">
-              <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Duration (weeks)</label>
+              <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Duration (weeks)</label>
               <select
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
@@ -640,7 +394,7 @@ export default function TrainingPlanPage() {
 
             {/* Runs per Week */}
             <div className="space-y-2">
-              <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Runs per Week</label>
+              <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Runs per Week</label>
               <select
                 value={runsPerWeek}
                 onChange={(e) => setRunsPerWeek(e.target.value)}
@@ -658,7 +412,7 @@ export default function TrainingPlanPage() {
                 rewrite the saved profile, so a one-off block (travel, a heavy
                 work month) cannot silently become the permanent default. */}
             <div className="space-y-2">
-              <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>
+              <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>
                 Training Days
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -674,7 +428,7 @@ export default function TrainingPlanPage() {
                           prev.includes(day.value) ? prev.filter((d) => d !== day.value) : [...prev, day.value],
                         )
                       }
-                      className="px-3 py-2 rounded-xl text-[12px] font-medium transition-colors"
+                      className="px-3 py-2 rounded-xl text-[14px] font-medium transition-colors"
                       style={{
                         background: on ? 'var(--rc-blue)' : 'var(--rc-surface-2)',
                         border: `1px solid ${on ? 'var(--rc-blue)' : 'var(--rc-line)'}`,
@@ -702,12 +456,12 @@ export default function TrainingPlanPage() {
                   the model quietly scheduling onto a day that was never
                   offered and the athlete then reading as having skipped it. */}
               {trainingDays.length > 0 && parseInt(runsPerWeek) > trainingDays.length && (
-                <p className="text-[11px]" style={{ color: 'var(--rc-amber, oklch(0.55 0.14 75))' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-amber)' }}>
                   {runsPerWeek} runs across {trainingDays.length} days — some days will carry two sessions.
                 </p>
               )}
               {trainingDays.length === 0 && (
-                <p className="text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                   {profileDays
                     ? `No days selected — the plan will use your saved days: ${profileDays}`
                     : 'No days selected, and none saved on your profile. The coach will ask rather than assume a schedule.'}
@@ -721,7 +475,7 @@ export default function TrainingPlanPage() {
                 Usually built from the Season panel when the phase is due. */}
             {season && (
               <div className="space-y-2">
-                <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>
                   Season phase
                 </label>
                 <select
@@ -739,7 +493,7 @@ export default function TrainingPlanPage() {
                     <option key={p.phase_number} value={String(p.phase_number)}>Phase {p.phase_number}: {p.name} ({p.weeks} wk)</option>
                   ))}
                 </select>
-                <p className="text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                   A phase plan is built from the season head coach&apos;s brief for that phase and stays inside its ranges. You can also build it from the Season tab when it is due.
                 </p>
               </div>
@@ -751,20 +505,20 @@ export default function TrainingPlanPage() {
                 athlete-supplied half: race date, target time, recent race,
                 what to address, limitations. The server-computed half is the
                 last-90-days run history. Both go into the prompt. */}
-            <div className="rc-card p-5 space-y-4" style={{ background: 'oklch(0.97 0.02 240)', border: '1px solid var(--rc-line)' }}>
+            <div className="rc-card p-5 space-y-4" style={{ background: 'var(--rc-blue-soft)', border: '1px solid var(--rc-line)' }}>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-4 h-4" style={{ color: 'var(--rc-blue-deep)' }} />
-                <span className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-2)', letterSpacing: '0.08em' }}>
+                <span className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-2)' }}>
                   Plan Intake — give the model context
                 </span>
               </div>
-              <p className="text-xs" style={{ color: 'var(--rc-ink-3)' }}>
+              <p className="text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
                 Everything below is optional. The server already pulls your last 90 days of runs, PRs across distances, and your prior plan&apos;s outcome — but these fields make the plan dramatically better when filled.
               </p>
 
               <div className="grid md:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Target race date</label>
+                  <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Target race date</label>
                   <input
                     type="date"
                     value={raceDate}
@@ -774,7 +528,7 @@ export default function TrainingPlanPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Target time</label>
+                  <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Target time</label>
                   <input
                     type="text"
                     value={targetTime}
@@ -785,7 +539,7 @@ export default function TrainingPlanPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Race distance (km)</label>
+                  <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Race distance (km)</label>
                   <input
                     type="number"
                     min="1"
@@ -798,7 +552,7 @@ export default function TrainingPlanPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Race elevation gain (m)</label>
+                  <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Race elevation gain (m)</label>
                   <input
                     type="number"
                     min="0"
@@ -818,7 +572,7 @@ export default function TrainingPlanPage() {
                   he is actually asking for before he asks for it. */}
               {raceDistanceKm && raceElevationGainM && parseFloat(raceDistanceKm) > 0 && (
                 <div
-                  className="rounded-lg px-3 py-2.5 text-[12px]"
+                  className="rounded-lg px-3 py-2.5 text-[14px]"
                   style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}
                 >
                   <strong>{(parseInt(raceElevationGainM, 10) / parseFloat(raceDistanceKm)).toFixed(1)} m/km</strong>{' '}
@@ -828,7 +582,7 @@ export default function TrainingPlanPage() {
               )}
 
               <div className="space-y-1.5">
-                <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Terrain you can actually train on</label>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Terrain you can actually train on</label>
                 <input
                   type="text"
                   value={terrainAccess}
@@ -837,13 +591,13 @@ export default function TrainingPlanPage() {
                   className="w-full px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2"
                   style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink)' }}
                 />
-                <p className="text-[10.5px]" style={{ color: 'var(--rc-ink-4)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                   A plan prescribing hills you cannot reach is a plan you will not run. Say what you have.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Recent race or time trial</label>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Recent race or time trial</label>
                 <input
                   type="text"
                   value={recentRaceResult}
@@ -855,7 +609,7 @@ export default function TrainingPlanPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Current weekly km <span style={{ textTransform: 'none', letterSpacing: 0, color: 'var(--rc-ink-4)' }}>(auto-computed from last 90 days if blank)</span></label>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Current weekly km <span style={{ color: 'var(--rc-ink-4)' }}>(auto-computed from last 90 days if blank)</span></label>
                 <input
                   type="number"
                   step="0.1"
@@ -868,7 +622,7 @@ export default function TrainingPlanPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>What should this plan address?</label>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>What should this plan address?</label>
                 <textarea
                   value={addressesWhat}
                   onChange={e => setAddressesWhat(e.target.value)}
@@ -880,7 +634,7 @@ export default function TrainingPlanPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Limitations to respect</label>
+                <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Limitations to respect</label>
                 <textarea
                   value={limitations}
                   onChange={e => setLimitations(e.target.value)}
@@ -894,7 +648,7 @@ export default function TrainingPlanPage() {
 
             {/* Notes */}
             <div className="space-y-2">
-              <label className="rc-mono text-[11px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>Additional Notes</label>
+              <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>Additional Notes</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}

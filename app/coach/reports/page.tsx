@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader, Segmented } from '@/components/coach/ui';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FileText, Calendar, ArrowLeft, Activity, Brain } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -69,10 +70,13 @@ export default function CoachReportsPage() {
     }
   };
 
+  // Saved titles carry ISO dates ("Week of 2026-12-20").
+  const fmtTitle = (t: string) => t.replace(/\d{4}-\d{2}-\d{2}/g, (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }));
+
   const formatDateRange = (start: string, end: string) => {
     const s = new Date(start + 'T00:00:00');
     const e = new Date(end + 'T00:00:00');
-    return `${s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${e.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+    return `${s.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })} – ${e.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}`;
   };
 
   if (selectedReport) {
@@ -94,13 +98,13 @@ export default function CoachReportsPage() {
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
             {selectedReport.week_start && selectedReport.week_end
               ? formatDateRange(selectedReport.week_start, selectedReport.week_end)
-              : new Date(selectedReport.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              : new Date(selectedReport.created_at).toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' })}
           </div>
           <h1
             className="text-[28px] md:text-[36px] font-bold leading-[1.1]"
             style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
           >
-            {selectedReport.title}
+            {fmtTitle(selectedReport.title)}
           </h1>
         </div>
 
@@ -108,18 +112,18 @@ export default function CoachReportsPage() {
         {selectedReport.metadata && (
           <div className="flex flex-wrap gap-3">
             {selectedReport.metadata.runs_count != null && (
-              <div className="rc-mono text-[11px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
+              <div className="rc-mono text-[13px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
                 <Activity className="w-3 h-3 inline mr-1.5" style={{ color: 'var(--rc-blue)' }} />
                 {selectedReport.metadata.runs_count} RUNS
               </div>
             )}
             {selectedReport.metadata.total_km != null && (
-              <div className="rc-mono text-[11px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
-                {selectedReport.metadata.total_km.toFixed(1)} KM
+              <div className="rc-mono text-[13px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
+                {selectedReport.metadata.total_km.toFixed(1)} km
               </div>
             )}
             {selectedReport.metadata.overall_feeling != null && (
-              <div className="rc-mono text-[11px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
+              <div className="rc-mono text-[13px] px-3 py-1.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-3)', border: '1px solid var(--rc-line)' }}>
                 FEELING {selectedReport.metadata.overall_feeling}/10
               </div>
             )}
@@ -129,20 +133,14 @@ export default function CoachReportsPage() {
         {/* Report content */}
         <div
           className="relative rounded-[28px] overflow-hidden"
-          style={{ background: 'var(--rc-ink)', color: '#FBFAF6' }}
+          style={{ background: 'var(--rc-ink)', color: '#fff' }}
         >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'radial-gradient(700px 320px at 105% 110%, oklch(0.45 0.16 245 / 0.55), transparent 60%)',
-            }}
-          />
           <div className="relative p-8">
             <div className="rc-kicker mb-4" style={{ color: 'rgba(255,255,255,0.5)' }}>
               <Brain className="w-4 h-4 inline mr-2" />
-              COACH&apos;S ANALYSIS
+              Coach&apos;s analysis
             </div>
-            <div className="prose prose-invert prose-sm max-w-none [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:space-y-1 [&_li]:text-sm [&_p]:text-sm [&_p]:leading-relaxed [&_strong]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:text-sm [&_th]:text-left [&_th]:font-semibold [&_th]:py-2 [&_th]:px-2 [&_th]:border-b [&_th]:border-white/10 [&_td]:py-2 [&_td]:px-2 [&_td]:border-b [&_td]:border-white/5 [&_tr:last-child_td]:border-b-0" style={{ color: 'rgba(255,255,255,0.85)' }}>
+            <div className="prose prose-invert prose-sm max-w-none [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:space-y-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:text-sm [&_p]:text-sm [&_p]:leading-relaxed [&_strong]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:text-sm [&_th]:text-left [&_th]:font-semibold [&_th]:py-2 [&_th]:px-2 [&_th]:border-b [&_th]:border-white/10 [&_td]:py-2 [&_td]:px-2 [&_td]:border-b [&_td]:border-white/5 [&_tr:last-child_td]:border-b-0" style={{ color: 'rgba(255,255,255,0.85)' }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{selectedReport.content || ''}</ReactMarkdown>
             </div>
           </div>
@@ -153,46 +151,10 @@ export default function CoachReportsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <div className="rc-kicker flex items-center gap-2.5 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
-          COACH REPORTS
-        </div>
-        <h1
-          className="text-[36px] md:text-[44px] font-bold leading-[1.05]"
-          style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
-        >
-          Your coach{' '}
-          <span className="font-normal italic" style={{ fontFamily: 'var(--font-serif, Georgia, serif)', color: 'var(--rc-ink-2)' }}>
-            feedback.
-          </span>
-        </h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--rc-ink-3)' }}>
-          {tab === 'coach'
-            ? 'All your weekly reviews and coach analyses in one place.'
-            : 'How the app itself is running: AI calls, quality checks and weekly system reports.'}
-        </p>
-
-        <div className="flex gap-1.5 mt-5">
-          {(['coach', 'system'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className="rc-mono px-[13px] py-[7px] rounded-full text-[11px] font-medium transition-colors"
-              style={{
-                background: tab === t ? 'var(--rc-ink)' : 'transparent',
-                color: tab === t ? '#fff' : 'var(--rc-ink-3)',
-                border: '1px solid var(--rc-line)',
-                letterSpacing: '0.06em',
-              }}
-            >
-              {t === 'coach' ? `COACH REVIEWS · ${reports.filter((r) => !isSystem(r)).length}` : `SYSTEM HEALTH · ${reports.filter(isSystem).length}`}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader title="Coach reports" sub={tab === 'coach' ? 'Every weekly review and analysis, newest first.' : 'How the app itself is running: AI calls, quality checks and weekly system reports.'} />
+      <Segmented label="Report kind" value={tab} onChange={setTab} options={[
+        { value: 'coach', label: `Reviews (${reports.filter((r) => !isSystem(r)).length})` }, { value: 'system', label: `System (${reports.filter(isSystem).length})` },
+      ]} />
 
       {tab === 'system' && <CoachHealthWidget />}
 
@@ -211,7 +173,7 @@ export default function CoachReportsPage() {
         {loading ? (
           <div className="p-6 space-y-3">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-20 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
+              <Skeleton key={i} className="h-20 w-full" style={{ background: 'var(--rc-line)' }} />
             ))}
           </div>
         ) : shown.length > 0 ? (
@@ -231,30 +193,30 @@ export default function CoachReportsPage() {
               >
                 <div
                   className="w-10 h-10 rounded-[10px] grid place-items-center"
-                  style={{ background: 'oklch(0.96 0.04 240)', color: 'var(--rc-blue-deep)' }}
+                  style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}
                 >
                   <Brain className="w-4.5 h-4.5" />
                 </div>
                 <div>
                   <div className="text-[14.5px] font-semibold" style={{ letterSpacing: '-0.005em', color: 'var(--rc-ink)' }}>
-                    {report.title}
+                    {fmtTitle(report.title)}
                   </div>
                   <div className="flex items-center gap-3 mt-1">
-                    <div className="rc-mono text-[11px] uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.06em' }}>
+                    <div className="rc-mono text-[13px] " style={{ color: 'var(--rc-ink-3)' }}>
                       <Calendar className="w-3 h-3 inline mr-1" />
                       {report.week_start && report.week_end
                         ? formatDateRange(report.week_start, report.week_end)
-                        : new Date(report.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        : new Date(report.created_at).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                     </div>
                     {report.metadata?.runs_count != null && (
-                      <div className="rc-mono text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-4)', letterSpacing: '0.06em' }}>
-                        {report.metadata.runs_count} RUNS · {report.metadata.total_km?.toFixed(1)} KM
+                      <div className="rc-mono text-[13px] px-2 py-0.5 rounded-full" style={{ background: 'var(--rc-surface-2)', color: 'var(--rc-ink-4)' }}>
+                        {report.metadata.runs_count} runs, {report.metadata.total_km?.toFixed(1)} km
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="rc-mono text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
-                  {new Date(report.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                <div className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
+                  {new Date(report.created_at).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                 </div>
               </div>
             ))}
@@ -263,7 +225,7 @@ export default function CoachReportsPage() {
           <div className="flex flex-col items-center justify-center py-16" style={{ color: 'var(--rc-ink-3)' }}>
             <FileText className="w-10 h-10 mb-3" style={{ color: 'var(--rc-ink-4)' }} />
             <p className="text-sm font-medium">{tab === 'coach' ? 'No coach reports yet' : 'No system reports yet'}</p>
-            <p className="text-xs mt-1">{tab === 'coach'
+            <p className="text-[13px] mt-1">{tab === 'coach'
               ? 'Run a Weekly Review analysis to generate your first report.'
               : 'A system health report is written every Sunday night.'}</p>
           </div>

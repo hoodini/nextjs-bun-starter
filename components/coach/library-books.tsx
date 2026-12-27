@@ -38,12 +38,12 @@ export function LibraryBooks({ books, loading }: { books: LibraryBook[]; loading
         </div>
       </div>
       <div className="p-6 space-y-3">
-      <p className="text-[13px]" style={muted}>
+      <p className="text-[14px]" style={muted}>
         Every book below is searched when the coaches build plans, review your weeks and answer you.
         {books.length > 0 && ` ${books.reduce((a, b) => a + b.sections, 0).toLocaleString()} sections in total.`}
       </p>
       {loading ? (
-        <p className="text-[13px]" style={muted}>Loading…</p>
+        <p className="text-[14px]" style={muted}>Loading…</p>
       ) : (
         <div className="space-y-2">
           {books.map((b) => {
@@ -52,26 +52,26 @@ export function LibraryBooks({ books, loading }: { books: LibraryBook[]; loading
               <div key={b.id} className="rounded-xl" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
                 <button type="button" onClick={() => setOpen(isOpen ? null : b.id)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-semibold truncate" style={{ color: 'var(--rc-ink)' }}>{b.title}</div>
-                    <div className="text-[12px] truncate" style={muted}>
+                    <div className="text-[14px] font-semibold truncate" style={{ color: 'var(--rc-ink)' }}>{b.title}</div>
+                    <div className="text-[14px] truncate" style={muted}>
                       {b.author || 'Unknown author'} · <span style={{ color: 'var(--rc-ink-2)' }}>{b.methodology}</span>
                       {b.level ? ` · ${b.level}` : ''} · {b.sections} sections
-                      {b.uploaded && <span className="rc-mono text-[10px] ml-2 px-1.5 py-0.5 rounded" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>UPLOADED</span>}
+                      {b.uploaded && <span className="rc-mono text-[13px] ml-2 px-1.5 py-0.5 rounded" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>Uploaded</span>}
                     </div>
                   </div>
                   {isOpen ? <ChevronUp className="w-4 h-4 shrink-0" style={{ color: 'var(--rc-ink-4)' }} /> : <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--rc-ink-4)' }} />}
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 space-y-2 text-[12.5px]" style={{ color: 'var(--rc-ink-2)' }}>
+                  <div className="px-4 pb-4 space-y-2 text-[14px]" style={{ color: 'var(--rc-ink-2)' }}>
                     {b.description && <p>{b.description}</p>}
                     {b.focusAreas.length > 0 && <p><strong>Covers:</strong> {b.focusAreas.join('; ')}</p>}
                     {b.phases.length > 0 && <p><strong>Phases:</strong> {b.phases.join(' → ')}</p>}
                     {b.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
-                        {b.tags.map((t) => <span key={t} className="rc-mono text-[10.5px] px-2 py-0.5 rounded-md" style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)' }}>{t}</span>)}
+                        {b.tags.map((t) => <span key={t} className="rc-mono text-[13px] px-2 py-0.5 rounded-md" style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)' }}>{t}</span>)}
                       </div>
                     )}
-                    <p className="rc-mono text-[10.5px]" style={{ color: 'var(--rc-ink-4)' }}>Added {new Date(b.addedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>Added {new Date(b.addedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                 )}
               </div>

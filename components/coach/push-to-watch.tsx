@@ -59,7 +59,7 @@ interface PushResponse {
 /** 'YYYY-MM-DD' as a local date — never `new Date(str)`, which parses as UTC. */
 function formatDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
 }
 
 export function PushToWatch({
@@ -173,21 +173,21 @@ export function PushToWatch({
           <button
             onClick={() => call(true)}
             disabled={loading || pushing}
-            className="rc-mono text-[11px] font-medium px-4 py-2 rounded-full transition-colors disabled:opacity-40"
+            className="rc-mono text-[13px] font-medium px-4 py-2 rounded-full transition-colors disabled:opacity-40"
             style={{
               background: 'var(--rc-surface-2)',
               border: '1px solid var(--rc-line)',
               color: 'var(--rc-ink-2)',
-              letterSpacing: '0.06em',
+              
             }}
           >
-            {loading ? 'CHECKING…' : preview ? 'REFRESH PREVIEW' : 'PREVIEW'}
+            {loading ? 'Checking…' : preview ? 'Refresh preview' : 'Preview'}
           </button>
         )}
       </div>
 
       {auto && (
-        <div className="mt-4 flex items-center justify-between gap-3 flex-wrap text-[12.5px] p-3 rounded-xl"
+        <div className="mt-4 flex items-center justify-between gap-3 flex-wrap text-[14px] p-3 rounded-xl"
           style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={auto.autoPush} disabled={autoBusy} onChange={(e) => runAuto({ autoPush: e.target.checked })} />
@@ -201,19 +201,19 @@ export function PushToWatch({
           </label>
           {auto.autoPush && (
             <button type="button" disabled={autoBusy} onClick={() => runAuto({ run: true })}
-              className="rc-mono text-[10.5px] font-medium px-3 py-1.5 rounded-full disabled:opacity-40"
-              style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)', letterSpacing: '0.06em' }}>
-              {autoBusy ? 'SYNCING…' : 'SYNC NOW'}
+              className="rc-mono text-[13px] font-medium px-3 py-1.5 rounded-full disabled:opacity-40"
+              style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
+              {autoBusy ? 'Syncing…' : 'Sync now'}
             </button>
           )}
-          {autoNote && <p className="w-full text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>{autoNote}</p>}
+          {autoNote && <p className="w-full text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>{autoNote}</p>}
         </div>
       )}
 
       {error && (
         <div
           className="mt-4 text-sm p-3 rounded-xl"
-          style={{ background: 'oklch(0.96 0.04 25)', color: 'oklch(0.45 0.15 25)' }}
+          style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)' }}
         >
           {error}
         </div>
@@ -227,7 +227,7 @@ export function PushToWatch({
           {maxHrClash !== null && (
             <div
               className="flex gap-2.5 text-sm p-3.5 rounded-xl"
-              style={{ background: 'oklch(0.96 0.04 25)', color: 'oklch(0.45 0.15 25)' }}
+              style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)' }}
             >
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
               <span>
@@ -245,9 +245,9 @@ export function PushToWatch({
                 key={row.date + row.workoutName}
                 className="flex items-center justify-between gap-4 flex-wrap px-4 py-3 rounded-xl"
                 style={{
-                  background: row.beyondWatchHorizon ? 'oklch(0.97 0.03 75)' : 'var(--rc-surface-2)',
+                  background: row.beyondWatchHorizon ? 'var(--rc-amber-soft)' : 'var(--rc-surface-2)',
                   border: row.beyondWatchHorizon
-                    ? '1px dashed oklch(0.80 0.09 75)'
+                    ? '1px dashed var(--rc-amber)'
                     : '1px solid var(--rc-line)',
                   opacity: row.description ? 1 : 0.55,
                 }}
@@ -256,14 +256,14 @@ export function PushToWatch({
                   <div className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>
                     {row.day} <span style={{ color: 'var(--rc-ink-3)' }}>· {formatDay(row.date)}</span>
                   </div>
-                  <div className="text-xs mt-0.5" style={{ color: 'var(--rc-ink-2)' }}>
+                  <div className="text-[13px] mt-0.5" style={{ color: 'var(--rc-ink-2)' }}>
                     {row.workoutName}
                     {row.skipReason && (
                       <span style={{ color: 'var(--rc-ink-3)' }}> — {row.skipReason}, so it won&apos;t be sent</span>
                     )}
                   </div>
                   {row.notes.map((note, i) => (
-                    <div key={i} className="text-xs mt-1" style={{ color: 'var(--rc-ink-3)' }}>
+                    <div key={i} className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-3)' }}>
                       {note}
                     </div>
                   ))}
@@ -272,16 +272,16 @@ export function PushToWatch({
                 <div className="text-right shrink-0">
                   {row.description ? (
                     <>
-                      <div className="rc-mono text-[12px]" style={{ color: 'var(--rc-ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      <div className="rc-mono text-[14px]" style={{ color: 'var(--rc-ink)', fontVariantNumeric: 'tabular-nums' }}>
                         {row.minutes} min{row.bpmLow != null && row.bpmHigh != null ? ` · ${row.bpmLow}–${row.bpmHigh} bpm` : ''}
                       </div>
-                      <div className="rc-mono text-[10.5px] mt-0.5 max-w-[260px] ml-auto" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.04em' }}>
+                      <div className="rc-mono text-[13px] mt-0.5 max-w-[260px] ml-auto" style={{ color: 'var(--rc-ink-3)' }}>
                         sent as {row.pctLabel}
                       </div>
                       {row.beyondWatchHorizon && (
                         <div
-                          className="rc-mono text-[10px] mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
-                          style={{ background: 'oklch(0.93 0.07 75)', color: 'oklch(0.44 0.11 75)', letterSpacing: '0.06em' }}
+                          className="rc-mono text-[13px] mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
+                          style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}
                         >
                           <Clock className="w-3 h-3" />
                           REACHES YOUR WATCH CLOSER TO THE DATE
@@ -289,7 +289,7 @@ export function PushToWatch({
                       )}
                     </>
                   ) : (
-                    <div className="rc-mono text-[10.5px]" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.06em' }}>
+                    <div className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
                       SKIPPED
                     </div>
                   )}
@@ -300,7 +300,7 @@ export function PushToWatch({
 
           {/* What the confirm actually does. "Replace" is the right semantic but
               it deletes, so the number is stated before the button. */}
-          <div className="text-xs leading-relaxed" style={{ color: 'var(--rc-ink-3)' }}>
+          <div className="text-[13px] leading-relaxed" style={{ color: 'var(--rc-ink-3)' }}>
             {preview.existingAppEvents === null ? (
               <>
                 Couldn&apos;t read your intervals.icu calendar to count sessions this app already
@@ -335,8 +335,8 @@ export function PushToWatch({
           <button
             onClick={() => call(false)}
             disabled={pushing || writable.length === 0 || maxHrClash !== null}
-            className="rc-mono text-[11px] font-medium px-5 py-2.5 rounded-full inline-flex items-center gap-2 transition-colors disabled:opacity-40"
-            style={{ background: 'var(--rc-ink)', color: '#fff', letterSpacing: '0.06em' }}
+            className="rc-mono text-[13px] font-medium px-5 py-2.5 rounded-full inline-flex items-center gap-2 transition-colors disabled:opacity-40"
+            style={{ background: 'var(--rc-ink)', color: '#fff' }}
           >
             {pushing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Watch className="w-3.5 h-3.5" />}
             {pushing ? 'SENDING…' : `SEND ${writable.length} SESSION${writable.length === 1 ? '' : 'S'}`}
@@ -347,7 +347,7 @@ export function PushToWatch({
       {result && (
         <div
           className="mt-4 text-sm p-3.5 rounded-xl flex gap-2.5"
-          style={{ background: 'oklch(0.96 0.04 150)', color: 'oklch(0.38 0.10 150)' }}
+          style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}
         >
           <Check className="w-4 h-4 mt-0.5 shrink-0" />
           <span>
@@ -356,7 +356,7 @@ export function PushToWatch({
             {result.beyondHorizon > 0 &&
               ` ${result.beyondHorizon} will appear on your watch closer to the date.`}
             {result.errors.length > 0 && (
-              <span style={{ display: 'block', marginTop: 6, color: 'oklch(0.45 0.15 25)' }}>
+              <span style={{ display: 'block', marginTop: 6, color: 'var(--rc-bad)' }}>
                 {result.errors.join(' · ')}
               </span>
             )}

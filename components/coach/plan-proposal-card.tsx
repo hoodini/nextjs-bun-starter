@@ -74,8 +74,8 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
     return (
       <div className="rc-card p-4 flex items-start gap-2.5">
         <CalendarClock className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--rc-ink-4)' }} />
-        <div className="text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>
-          <span className="rc-mono uppercase text-[10.5px]" style={{ letterSpacing: '0.06em' }}>
+        <div className="text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
+          <span className="rc-mono text-[13px]">
             Week of {lastQuiet.week_start}
           </span>
           <p className="mt-0.5">{lastQuiet.summary}</p>
@@ -102,12 +102,12 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
       {pending.triggers?.length > 0 && (
         <ul className="mb-3 space-y-1">
           {pending.triggers.map((t) => (
-            <li key={t.code} className="text-[12px] flex gap-2" style={{ color: 'var(--rc-ink-3)' }}>
+            <li key={t.code} className="text-[14px] flex gap-2" style={{ color: 'var(--rc-ink-3)' }}>
               <span
-                className="rc-mono text-[10px] px-1.5 py-0.5 rounded shrink-0 h-fit"
+                className="rc-mono text-[13px] px-1.5 py-0.5 rounded shrink-0 h-fit"
                 style={{
-                  background: t.urgent ? 'var(--rc-bad-soft, oklch(0.95 0.04 25))' : 'var(--rc-surface-2)',
-                  color: t.urgent ? 'oklch(0.45 0.18 25)' : 'var(--rc-ink-3)',
+                  background: t.urgent ? 'var(--rc-bad-soft)' : 'var(--rc-surface-2)',
+                  color: t.urgent ? 'var(--rc-bad)' : 'var(--rc-ink-3)',
                 }}
               >
                 {t.code}
@@ -119,7 +119,7 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
       )}
 
       {weeks.length > 0 && (
-        <div className="mb-3 text-[12px] rc-mono" style={{ color: 'var(--rc-ink-3)' }}>
+        <div className="mb-3 text-[14px] rc-mono" style={{ color: 'var(--rc-ink-3)' }}>
           Affects {weeks.length} week{weeks.length === 1 ? '' : 's'}:{' '}
           {weeks
             .map((w) =>
@@ -131,7 +131,7 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
       )}
 
       {error && (
-        <p className="text-[12px] mb-2" style={{ color: 'oklch(0.5 0.18 25)' }}>
+        <p className="text-[14px] mb-2" style={{ color: 'var(--rc-bad)' }}>
           {error}
         </p>
       )}
@@ -141,7 +141,7 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
           type="button"
           disabled={busy || weeks.length === 0}
           onClick={() => decide('accept')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-medium disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40"
           style={{ background: 'var(--rc-blue)', color: 'white' }}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -151,7 +151,7 @@ export function PlanProposalCard({ onApplied }: { onApplied?: () => void }) {
           type="button"
           disabled={busy}
           onClick={() => decide('dismiss')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-medium disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40"
           style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}
         >
           <X className="w-3.5 h-3.5" />

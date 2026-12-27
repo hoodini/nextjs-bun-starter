@@ -1,12 +1,13 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Trash2, Plus, CheckCircle, AlertTriangle, FileUp } from 'lucide-react';
+import { Trash2, Plus, CheckCircle, AlertTriangle, FileUp } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { BookUpload } from '@/components/coach/book-upload';
 import { LibraryBooks, type LibraryBook } from '@/components/coach/library-books';
@@ -142,16 +143,7 @@ export default function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--rc-ink)' }}>
-          <BookOpen className="w-6 h-6" />
-          Coach Library
-        </h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--rc-ink-3)' }}>
-          The books and notes the AI coaches read. Add a whole book below, or short material — old training plans,
-          physiology notes, articles you trust — further down.
-        </p>
-      </div>
+      <PageHeader title="Library" sub="The books and notes the coaches read. Add a whole book, or paste a plan, a note or an article you trust." />
 
       <BookUpload onAdded={fetchBooks} books={books.map((b) => ({ id: b.id, title: b.title }))} />
       <LibraryBooks books={books} loading={booksLoading} />
@@ -213,7 +205,7 @@ export default function ResourcesPage() {
                     rows={12}
                     required
                   />
-                  <p className="text-xs mt-1" style={{ color: 'var(--rc-ink-4)' }}>
+                  <p className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>
                     {content.length.toLocaleString()} characters
                   </p>
                 </div>
@@ -266,7 +258,7 @@ export default function ResourcesPage() {
                     className="block w-full text-sm rounded-md border px-3 py-2"
                     style={{ borderColor: 'var(--rc-line)' }}
                   />
-                  <p className="text-xs mt-1" style={{ color: 'var(--rc-ink-4)' }}>
+                  <p className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>
                     Max 15MB. Scanned-image PDFs without an OCR text layer will be rejected.
                   </p>
                 </div>
@@ -333,7 +325,7 @@ export default function ResourcesPage() {
                         {r.description}
                       </div>
                     )}
-                    <div className="text-xs mt-1 rc-mono" style={{ color: 'var(--rc-ink-4)' }}>
+                    <div className="text-[13px] mt-1 rc-mono" style={{ color: 'var(--rc-ink-4)' }}>
                       {r.chunk_count} chunks · ~{r.total_tokens.toLocaleString()} tokens · {r.source_type}
                       {r.methodology_tags?.length ? ' · ' + r.methodology_tags.join(', ') : ''}
                     </div>

@@ -12,6 +12,8 @@ import { sumVert, vertPerKm } from '@/lib/utils/elevation';
 import { readinessForUser } from '@/lib/coach/readiness-service';
 import { getRecentGarminWellness } from '@/lib/db/garmin-wellness';
 import { planStartDate } from '@/lib/utils/plan-start';
+import type { TrainingPlan } from '@/lib/db/types';
+import { getHomeVisuals, homePlan } from '@/lib/coach/visual-data';
 
 /** The /api/coach/stats payload. Throws on a database failure. */
 export async function getDashboardStats(userId: string) {
@@ -152,6 +154,13 @@ export async function getDashboardStats(userId: string) {
     weeklyVert,
   };
 }
+
+/** The whole home screen: the server page and its refresh route both call this. */
+export async function getHome(userId: string) {
+  const [{ activePlan, ...stats }, visuals] = await Promise.all([getDashboardStats(userId), getHomeVisuals(userId)]);
+  return { stats, visuals, plan: homePlan(activePlan as TrainingPlan | null, visuals.today) };
+}
+export type HomeData = Awaited<ReturnType<typeof getHome>>;
 
 /** The /api/coach/runs list: newest first, within `days`. */
 export async function getRecentRuns(userId: string, days: number, limit: number) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Slider } from '@/components/ui/slider';
 import { Calendar, Brain, Activity, TrendingUp, Wand2, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -53,10 +54,14 @@ export default function WeeklyReviewPage() {
 
   const fetchWeeklyRuns = async () => {
     try {
-      const response = await fetch('/api/coach/runs?days=7&limit=20');
+      const response = await fetch('/api/coach/runs?days=8&limit=30');
       if (response.ok) {
         const data = await response.json();
-        setWeeklyRuns(data.runs || []);
+        // Sunday to Saturday, the same week the scorecard and the analysis read, not the last 7 days.
+        const sunday = new Date();
+        sunday.setDate(sunday.getDate() - sunday.getDay());
+        sunday.setHours(0, 0, 0, 0);
+        setWeeklyRuns((data.runs || []).filter((r: Run) => new Date(r.date) >= sunday));
       }
     } catch (err) {
       console.error('Failed to fetch runs:', err);
@@ -109,7 +114,7 @@ export default function WeeklyReviewPage() {
     sunday.setDate(now.getDate() - dayOfWeek);
     const saturday = new Date(sunday);
     saturday.setDate(sunday.getDate() + 6);
-    return `${sunday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${saturday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    return `${sunday.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })} to ${saturday.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}`;
   };
 
   const handleAdjustPlan = async () => {
@@ -161,24 +166,7 @@ export default function WeeklyReviewPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <div className="rc-kicker flex items-center gap-2.5 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
-          WEEKLY REVIEW
-        </div>
-        <h1
-          className="text-[36px] md:text-[44px] font-bold leading-[1.05]"
-          style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
-        >
-          Reflect on{' '}
-          <span className="font-normal italic" style={{ fontFamily: 'var(--font-serif, Georgia, serif)', color: 'var(--rc-ink-2)' }}>
-            this week.
-          </span>
-        </h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--rc-ink-3)' }}>
-          Rate your training week and get AI-powered insights.
-        </p>
-      </div>
+      <PageHeader title="Weekly review" sub="Rate your week and get the coach's analysis." />
 
       {/* Deterministic weekly scorecard. No LLM, so it is always consistent
           with the data and costs nothing; the weekly analysis reads the same
@@ -201,7 +189,7 @@ export default function WeeklyReviewPage() {
           {runsLoading ? (
             <div className="p-6 space-y-2">
               {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" style={{ background: 'rgba(14,15,12,0.06)' }} />
+                <Skeleton key={i} className="h-16 w-full" style={{ background: 'var(--rc-line)' }} />
               ))}
             </div>
           ) : weeklyRuns.length > 0 ? (
@@ -209,17 +197,17 @@ export default function WeeklyReviewPage() {
               {/* Summary Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-6 pt-5 pb-4">
                 {[
-                  { label: 'RUNS', value: weeklyRuns.length, unit: '', accent: 'var(--rc-blue)' },
-                  { label: 'DISTANCE', value: totalDistance.toFixed(1), unit: 'km', accent: 'var(--rc-amber)' },
-                  { label: 'DURATION', value: Math.round(totalDuration), unit: 'min', accent: 'var(--rc-purple)' },
+                  { label: 'Runs', value: weeklyRuns.length, unit: '', accent: 'var(--rc-blue)' },
+                  { label: 'Distance', value: totalDistance.toFixed(1), unit: 'km', accent: 'var(--rc-amber)' },
+                  { label: 'Time', value: Math.round(totalDuration), unit: 'min', accent: 'var(--rc-purple)' },
                   // '--' rather than 0 when nothing in the week carried a
                   // reading: an unmeasured week and a flat week are different
                   // facts, and only one of them is a training observation.
                   {
-                    label: weekVert.measured === weekVert.total ? 'VERT' : `VERT (${weekVert.measured}/${weekVert.total})`,
+                    label: weekVert.measured === weekVert.total ? 'Climb' : `Climb (${weekVert.measured}/${weekVert.total})`,
                     value: weekVert.measured === 0 ? '--' : Math.round(weekVert.totalM),
                     unit: weekVert.measured === 0 ? '' : 'm',
-                    accent: 'oklch(0.55 0.14 145)',
+                    accent: 'var(--rc-good)',
                   },
                 ].map((s) => (
                   <div
@@ -231,14 +219,14 @@ export default function WeeklyReviewPage() {
                     <div className="rc-kicker mb-1.5">{s.label}</div>
                     <div className="text-[22px] font-bold" style={{ letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: 'var(--rc-ink)' }}>
                       {s.value}
-                      {s.unit && <span className="text-[11px] font-medium ml-1" style={{ color: 'var(--rc-ink-3)' }}>{s.unit}</span>}
+                      {s.unit && <span className="text-[13px] font-medium ml-1" style={{ color: 'var(--rc-ink-3)' }}>{s.unit}</span>}
                     </div>
                   </div>
                 ))}
               </div>
 
               {/* Run List */}
-              {weeklyRuns.map((run, idx) => (
+              {weeklyRuns.map((run) => (
                 <div
                   key={run.id}
                   className="grid items-center gap-4 px-6 py-3.5"
@@ -247,22 +235,22 @@ export default function WeeklyReviewPage() {
                     borderTop: '1px solid var(--rc-line)',
                   }}
                 >
-                  <div className="w-9 h-9 rounded-[10px] grid place-items-center" style={{ background: 'oklch(0.96 0.04 240)', color: 'var(--rc-blue-deep)' }}>
+                  <div className="w-9 h-9 rounded-[10px] grid place-items-center" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
                     <Activity className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="text-[14px] font-semibold" style={{ letterSpacing: '-0.005em', color: 'var(--rc-ink)' }}>
                       {run.workout_name || run.run_type || 'Run'}
                     </div>
-                    <div className="rc-mono text-[11px] uppercase mt-0.5" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.06em' }}>
-                      {new Date(run.date).toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()} · {new Date(run.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
+                    <div className="rc-mono text-[13px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
+                      {new Date(run.date).toLocaleDateString('en-GB', { weekday: 'short' })} · {new Date(run.date).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="rc-mono font-semibold text-[15px]" style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--rc-ink)' }}>
-                      {run.distance_km?.toFixed(1)}<span className="text-[11px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>km</span>
+                      {run.distance_km?.toFixed(1)}<span className="text-[13px] font-medium ml-0.5" style={{ color: 'var(--rc-ink-3)' }}>km</span>
                     </div>
-                    <div className="rc-mono text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>{run.avg_pace_str || '-'}</div>
+                    <div className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>{run.avg_pace_str || '-'}</div>
                     <VertBadge gainM={run.elevation_gain_m} distanceKm={run.distance_km} showAbsent className="mt-0.5" />
                   </div>
                 </div>
@@ -272,7 +260,7 @@ export default function WeeklyReviewPage() {
             <div className="flex flex-col items-center justify-center py-16" style={{ color: 'var(--rc-ink-3)' }}>
               <Calendar className="w-10 h-10 mb-3" style={{ color: 'var(--rc-ink-4)' }} />
               <p className="text-sm font-medium">No runs this week yet</p>
-              <p className="text-xs mt-1">Sync from Strava or log a run manually.</p>
+              <p className="text-[13px] mt-1">They arrive from your watch after each run.</p>
             </div>
           )}
         </div>
@@ -284,7 +272,7 @@ export default function WeeklyReviewPage() {
               <div className="rc-kicker mb-1">Check-in</div>
               <h3 className="text-[18px] font-bold" style={{ letterSpacing: '-0.015em', color: 'var(--rc-ink)' }}>Weekly check-in</h3>
             </div>
-            <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'oklch(0.42 0.10 150)' }}>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}>
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -296,12 +284,12 @@ export default function WeeklyReviewPage() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <label className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>Overall Feeling</label>
-                    <span className="rc-mono text-[12px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
+                    <span className="rc-mono text-[14px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
                       {overallFeeling[0]}/10
                     </span>
                   </div>
                   <Slider value={overallFeeling} onValueChange={setOverallFeeling} max={10} min={1} step={1} />
-                  <div className="flex justify-between text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+                  <div className="flex justify-between text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                     <span>Poor</span><span>Excellent</span>
                   </div>
                 </div>
@@ -310,12 +298,12 @@ export default function WeeklyReviewPage() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <label className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>Sleep Quality</label>
-                    <span className="rc-mono text-[12px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
+                    <span className="rc-mono text-[14px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
                       {sleepQuality[0]}/10
                     </span>
                   </div>
                   <Slider value={sleepQuality} onValueChange={setSleepQuality} max={10} min={1} step={1} />
-                  <div className="flex justify-between text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+                  <div className="flex justify-between text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                     <span>Poor</span><span>Excellent</span>
                   </div>
                 </div>
@@ -326,12 +314,12 @@ export default function WeeklyReviewPage() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <label className="text-sm font-medium" style={{ color: 'var(--rc-ink)' }}>Stress Level</label>
-                    <span className="rc-mono text-[12px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
+                    <span className="rc-mono text-[14px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--rc-blue-soft)', color: 'var(--rc-blue-deep)' }}>
                       {stressLevel[0]}/10
                     </span>
                   </div>
                   <Slider value={stressLevel} onValueChange={setStressLevel} max={10} min={1} step={1} />
-                  <div className="flex justify-between text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+                  <div className="flex justify-between text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
                     <span>Low</span><span>High</span>
                   </div>
                 </div>
@@ -365,7 +353,7 @@ export default function WeeklyReviewPage() {
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl text-sm" style={{ background: 'oklch(0.95 0.05 25)', color: 'var(--rc-bad)', border: '1px solid oklch(0.90 0.08 25)' }}>
+              <div className="p-3 rounded-xl text-sm" style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)', border: '1px solid var(--rc-bad-soft)' }}>
                 {error}
               </div>
             )}
@@ -388,18 +376,12 @@ export default function WeeklyReviewPage() {
       {(aiAnalysis || loading) && (
         <div
           className="relative rounded-[28px] overflow-hidden"
-          style={{ background: 'var(--rc-ink)', color: '#FBFAF6' }}
+          style={{ background: 'var(--rc-ink)', color: 'var(--rc-surface-2)' }}
         >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'radial-gradient(700px 320px at 105% 110%, oklch(0.45 0.16 245 / 0.55), transparent 60%)',
-            }}
-          />
           <div className="relative p-8">
             <div className="rc-kicker mb-3" style={{ color: 'rgba(255,255,255,0.5)' }}>
               <Brain className={`w-4 h-4 inline mr-2 ${loading ? 'animate-pulse' : ''}`} />
-              COACH&apos;S ANALYSIS
+              Coach&apos;s analysis
             </div>
             {loading ? (
               <div className="space-y-3">
@@ -408,7 +390,7 @@ export default function WeeklyReviewPage() {
                 ))}
               </div>
             ) : (
-              <div className="prose prose-invert prose-sm max-w-none [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:space-y-1 [&_li]:text-sm [&_p]:text-sm [&_p]:leading-relaxed [&_strong]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:text-sm [&_th]:text-left [&_th]:font-semibold [&_th]:py-2 [&_th]:px-2 [&_th]:border-b [&_th]:border-white/10 [&_td]:py-2 [&_td]:px-2 [&_td]:border-b [&_td]:border-white/5 [&_tr:last-child_td]:border-b-0" style={{ color: 'rgba(255,255,255,0.85)' }}>
+              <div className="prose prose-invert prose-sm max-w-none [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2 [&_ul]:space-y-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:text-sm [&_p]:text-sm [&_p]:leading-relaxed [&_strong]:text-white [&_table]:my-4 [&_table]:w-full [&_table]:text-sm [&_th]:text-left [&_th]:font-semibold [&_th]:py-2 [&_th]:px-2 [&_th]:border-b [&_th]:border-white/10 [&_td]:py-2 [&_td]:px-2 [&_td]:border-b [&_td]:border-white/5 [&_tr:last-child_td]:border-b-0" style={{ color: 'rgba(255,255,255,0.85)' }}>
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{aiAnalysis || ''}</ReactMarkdown>
               </div>
             )}
@@ -421,14 +403,14 @@ export default function WeeklyReviewPage() {
         <div className="rc-card relative overflow-hidden p-6">
           <span className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-[3px]" style={{ background: 'var(--rc-amber)' }} />
           <div className="flex items-center gap-3 mb-4">
-            <div className={`p-2.5 rounded-xl ${adjusting ? 'animate-pulse' : ''}`} style={{ background: 'oklch(0.96 0.05 75)', color: 'oklch(0.50 0.13 75)' }}>
+            <div className={`p-2.5 rounded-xl ${adjusting ? 'animate-pulse' : ''}`} style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}>
               <Wand2 className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-[17px] font-bold" style={{ letterSpacing: '-0.015em', color: 'var(--rc-ink)' }}>Adjust Training Plan</h3>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
-                <span className="rc-mono text-[10.5px] px-2 py-0.5 rounded-[5px] mr-2" style={{ background: 'oklch(0.96 0.05 75)', color: 'oklch(0.50 0.13 75)', letterSpacing: '0.06em' }}>
-                  {activePlan.plan_type} · WK {activePlan.current_week_num}/{activePlan.duration_weeks}
+              <p className="text-[13px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
+                <span className="rc-mono text-[13px] px-2 py-0.5 rounded-[5px] mr-2" style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}>
+                  {activePlan.plan_type} · week {activePlan.current_week_num}/{activePlan.duration_weeks}
                 </span>
                 AI coach can modify your remaining weeks.
               </p>
@@ -446,7 +428,7 @@ export default function WeeklyReviewPage() {
             />
 
             {adjustmentError && (
-              <div className="p-3 rounded-xl text-sm" style={{ background: 'oklch(0.95 0.05 25)', color: 'var(--rc-bad)' }}>
+              <div className="p-3 rounded-xl text-sm" style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)' }}>
                 {adjustmentError}
               </div>
             )}
@@ -462,7 +444,7 @@ export default function WeeklyReviewPage() {
             </button>
 
             {adjustmentResult && (
-              <div className="space-y-3 p-4 rounded-xl" style={{ background: 'oklch(0.96 0.05 75)', border: '1px solid oklch(0.90 0.08 75)' }}>
+              <div className="space-y-3 p-4 rounded-xl" style={{ background: 'var(--rc-amber-soft)', border: '1px solid var(--rc-amber-soft)' }}>
                 {adjustmentResult.planUpdated && (
                   <div className="flex items-center gap-2" style={{ color: 'var(--rc-good)' }}>
                     <CheckCircle2 className="w-4 h-4" />
@@ -486,12 +468,12 @@ export default function WeeklyReviewPage() {
                   </div>
                 )}
                 {adjustmentResult.warnings && adjustmentResult.warnings.length > 0 && (
-                  <div className="p-3 rounded-lg" style={{ background: 'oklch(0.95 0.06 75)' }}>
+                  <div className="p-3 rounded-lg" style={{ background: 'var(--rc-amber-soft)' }}>
                     <div className="flex items-center gap-2 mb-1.5" style={{ color: 'var(--rc-amber)' }}>
                       <AlertTriangle className="w-3.5 h-3.5" />
-                      <span className="rc-kicker" style={{ color: 'var(--rc-amber)' }}>WARNINGS</span>
+                      <span className="rc-kicker" style={{ color: 'var(--rc-amber)' }}>Warnings</span>
                     </div>
-                    <ul className="text-xs space-y-1" style={{ color: 'oklch(0.50 0.13 75)' }}>
+                    <ul className="text-[13px] space-y-1" style={{ color: 'var(--rc-amber)' }}>
                       {adjustmentResult.warnings.map((warn, i) => (
                         <li key={i}>{warn}</li>
                       ))}
@@ -504,42 +486,6 @@ export default function WeeklyReviewPage() {
         </div>
       )}
 
-      {/* Week Summary */}
-      {weeklyRuns.length > 0 && (
-        <div>
-          <div className="rc-kicker mb-4">WEEK SUMMARY</div>
-          <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
-            {[
-              { label: 'Total runs', value: weeklyRuns.length, unit: '', accent: 'var(--rc-blue)' },
-              { label: 'Total distance', value: totalDistance.toFixed(1), unit: 'km', accent: 'var(--rc-good)' },
-              {
-                label: weekVert.measured === weekVert.total ? 'Total vert' : `Total vert (${weekVert.measured}/${weekVert.total} runs)`,
-                value: weekVert.measured === 0 ? '--' : Math.round(weekVert.totalM),
-                unit: weekVert.measured === 0 ? '' : 'm',
-                accent: 'oklch(0.55 0.14 145)',
-              },
-              { label: 'Avg distance', value: (totalDistance / weeklyRuns.length).toFixed(1), unit: 'km', accent: 'var(--rc-purple)' },
-              {
-                label: 'Avg HR',
-                value: weeklyRuns.filter(r => r.avg_hr).length > 0
-                  ? Math.round(weeklyRuns.reduce((sum, r) => sum + (r.avg_hr || 0), 0) / weeklyRuns.filter(r => r.avg_hr).length)
-                  : '-',
-                unit: weeklyRuns.filter(r => r.avg_hr).length > 0 ? 'bpm' : '',
-                accent: 'var(--rc-bad)',
-              },
-            ].map((card) => (
-              <div key={card.label} className="rc-card relative overflow-hidden p-5">
-                <span className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-[3px]" style={{ background: card.accent }} />
-                <div className="rc-kicker mb-2">{card.label}</div>
-                <div className="text-[28px] font-bold" style={{ letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: 'var(--rc-ink)' }}>
-                  {card.value}
-                  {card.unit && <span className="text-[12px] font-medium ml-1" style={{ color: 'var(--rc-ink-3)' }}>{card.unit}</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

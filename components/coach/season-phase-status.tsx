@@ -36,7 +36,7 @@ export function SeasonPhaseStatus({
   if (!c || !r) return null;
   const next = c.phaseNumber < phaseCount ? c.phaseNumber + 1 : null;
   const muted = { color: 'var(--rc-ink-3)' };
-  const tone = r.kind === 'extend' ? 'oklch(0.55 0.13 60)' : r.kind === 'on_track' ? 'var(--rc-ink-3)' : 'oklch(0.50 0.13 150)';
+  const tone = r.kind === 'extend' ? 'var(--rc-amber)' : r.kind === 'on_track' ? 'var(--rc-ink-3)' : 'var(--rc-good)';
 
   return (
     <div className="rounded-xl p-4 mb-4 space-y-3" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
@@ -46,24 +46,24 @@ export function SeasonPhaseStatus({
           <div className="text-[14px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
             {c.phaseNumber}. {c.name}
             {c.weekOfPhase !== null && (
-              <span className="rc-mono font-normal text-[11px] ml-2" style={muted}>week {c.weekOfPhase} of {c.weeks}</span>
+              <span className="rc-mono font-normal text-[13px] ml-2" style={muted}>week {c.weekOfPhase} of {c.weeks}</span>
             )}
           </div>
         </div>
         {status.raceSlackWeeks !== null && (
-          <span className="rc-mono text-[11px]" style={{ color: status.raceSlackWeeks < 0 ? 'oklch(0.5 0.18 25)' : 'var(--rc-ink-4)' }}>
+          <span className="rc-mono text-[13px]" style={{ color: status.raceSlackWeeks < 0 ? 'var(--rc-bad)' : 'var(--rc-ink-4)' }}>
             {status.raceSlackWeeks < 0 ? `${-status.raceSlackWeeks} wk past race day` : `${status.raceSlackWeeks} wk slack to race`}
           </span>
         )}
       </div>
 
       {status.kpis.length > 0 && (
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[14px]">
           <thead>
-            <tr className="rc-mono text-[10px] uppercase" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.06em' }}>
+            <tr className="rc-mono text-[13px] " style={{ color: 'var(--rc-ink-4)' }}>
               <th className="text-left font-medium pb-1">KPI</th>
-              <th className="text-right font-medium pb-1">Target</th>
-              <th className="text-right font-medium pb-1">Now</th>
+              <th className="text-right font-medium pb-1 pl-3">Target</th>
+              <th className="text-right font-medium pb-1 pl-3">Now</th>
               <th className="pb-1" />
             </tr>
           </thead>
@@ -72,13 +72,13 @@ export function SeasonPhaseStatus({
               <tr key={k.label} title={k.detail} style={{ borderTop: '1px solid var(--rc-line)' }}>
                 <td className="py-1.5 pr-2" style={{ color: 'var(--rc-ink-2)' }}>{k.label}</td>
                 <td className="py-1.5 text-right rc-mono" style={muted}>{k.comparator === 'gte' ? '≥' : '≤'} {k.target}</td>
-                <td className="py-1.5 text-right rc-mono" style={{ color: 'var(--rc-ink)' }}>{k.current ?? '—'}</td>
+                <td className="py-1.5 pl-3 text-right rc-mono" style={{ color: 'var(--rc-ink)' }}>{k.current ?? '—'}</td>
                 <td className="py-1.5 pl-2 w-6">
                   {k.current === null ? <Minus className="w-3.5 h-3.5" style={{ color: 'var(--rc-ink-4)' }} />
-                    : k.met ? <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'oklch(0.55 0.13 150)' }} />
-                    : k.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" style={{ color: 'oklch(0.55 0.13 60)' }} />
-                    : k.trend === 'down' ? <TrendingDown className="w-3.5 h-3.5" style={{ color: 'oklch(0.5 0.18 25)' }} />
-                    : <Clock className="w-3.5 h-3.5" style={{ color: 'oklch(0.55 0.13 60)' }} />}
+                    : k.met ? <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'var(--rc-good)' }} />
+                    : k.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" style={{ color: 'var(--rc-amber)' }} />
+                    : k.trend === 'down' ? <TrendingDown className="w-3.5 h-3.5" style={{ color: 'var(--rc-bad)' }} />
+                    : <Clock className="w-3.5 h-3.5" style={{ color: 'var(--rc-amber)' }} />}
                 </td>
               </tr>
             ))}
@@ -86,7 +86,7 @@ export function SeasonPhaseStatus({
         </table>
       )}
 
-      <p className="text-[12.5px]" style={{ color: tone }}>{r.message}</p>
+      <p className="text-[14px]" style={{ color: tone }}>{r.message}</p>
 
       <div className="flex flex-wrap gap-2">
         {r.kind === 'not_started' && (
@@ -112,7 +112,7 @@ function ActionButton({ label, onClick, disabled, primary }: { label: string; on
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12.5px] font-medium disabled:opacity-40"
+      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40"
       style={primary
         ? { background: 'var(--rc-blue)', color: 'white' }
         : { background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}

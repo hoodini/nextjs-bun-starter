@@ -216,28 +216,14 @@ export default function AskCoachPage() {
   };
 
   return (
-    <div className="space-y-6 h-[calc(100vh-8rem)] flex flex-col">
+    <div className="space-y-6 h-[calc(100dvh-11rem)] md:h-[calc(100dvh-4rem)] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <div className="rc-kicker flex items-center gap-2.5 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--rc-blue)' }} />
-            ASK COACH
-          </div>
-          <h1
-            className="text-[36px] font-bold leading-[1.05]"
-            style={{ letterSpacing: '-0.03em', color: 'var(--rc-ink)' }}
-          >
-            Chat with{' '}
-            <span className="font-normal italic" style={{ fontFamily: 'var(--font-serif, Georgia, serif)', color: 'var(--rc-ink-2)' }}>
-              your coach.
-            </span>
-          </h1>
-        </div>
+        <h1 className="rc-display text-[34px] md:text-[42px]">Coach</h1>
         <div className="flex items-center gap-2 relative">
           <button
             onClick={newSession}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors"
             style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-3)' }}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -245,7 +231,7 @@ export default function AskCoachPage() {
           </button>
           <button
             onClick={() => setHistoryOpen(v => !v)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors"
             style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-3)' }}
           >
             <History className="w-3.5 h-3.5" />
@@ -254,7 +240,7 @@ export default function AskCoachPage() {
           {messages.length > 0 && (
             <button
               onClick={handleClear}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors"
               style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-3)' }}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -284,7 +270,7 @@ export default function AskCoachPage() {
                         <div className="text-sm truncate" style={{ color: s.id === sessionId ? 'var(--rc-blue)' : 'var(--rc-ink)' }}>
                           {s.title || 'Untitled'}
                         </div>
-                        <div className="rc-mono text-[10px] mt-0.5" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.06em' }}>
+                        <div className="rc-mono text-[13px] mt-0.5" style={{ color: 'var(--rc-ink-4)' }}>
                           {s.message_count} msgs · {new Date(s.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                         </div>
                       </button>
@@ -310,15 +296,15 @@ export default function AskCoachPage() {
           <span className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r-[3px]" style={{ background: 'var(--rc-amber)' }} />
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-xl ${adjusting ? 'animate-pulse' : ''}`} style={{ background: 'oklch(0.96 0.05 75)', color: 'oklch(0.50 0.13 75)' }}>
+              <div className={`p-2 rounded-xl ${adjusting ? 'animate-pulse' : ''}`} style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}>
                 <Wand2 className="w-4 h-4" />
               </div>
               <div>
                 <p className="font-medium text-sm" style={{ color: 'var(--rc-ink)' }}>Want to adjust your plan?</p>
-                <p className="text-xs" style={{ color: 'var(--rc-ink-3)' }}>
+                <p className="text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
                   <span
-                    className="rc-mono text-[10px] px-2 py-0.5 rounded-[5px] mr-2"
-                    style={{ background: 'oklch(0.96 0.05 75)', color: 'oklch(0.50 0.13 75)', letterSpacing: '0.06em' }}
+                    className="rc-mono text-[13px] px-2 py-0.5 rounded-[5px] mr-2"
+                    style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}
                   >
                     WK {activePlan.current_week_num}/{activePlan.duration_weeks}
                   </span>
@@ -329,7 +315,7 @@ export default function AskCoachPage() {
             <button
               onClick={handleAdjustPlan}
               disabled={adjusting}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 transition-colors disabled:opacity-50"
               style={{ background: 'var(--rc-amber)', color: '#fff' }}
             >
               <Wand2 className="w-3.5 h-3.5" />
@@ -338,13 +324,13 @@ export default function AskCoachPage() {
           </div>
 
           {adjustmentError && (
-            <div className="mt-3 p-3 rounded-xl text-sm" style={{ background: 'oklch(0.95 0.05 25)', color: 'var(--rc-bad)' }}>
+            <div className="mt-3 p-3 rounded-xl text-sm" style={{ background: 'var(--rc-bad-soft)', color: 'var(--rc-bad)' }}>
               {adjustmentError}
             </div>
           )}
 
           {adjustmentResult && (
-            <div className="mt-3 space-y-2 p-3 rounded-xl" style={{ background: 'oklch(0.96 0.05 75)', border: '1px solid oklch(0.90 0.08 75)' }}>
+            <div className="mt-3 space-y-2 p-3 rounded-xl" style={{ background: 'var(--rc-amber-soft)', border: '1px solid var(--rc-amber-soft)' }}>
               {adjustmentResult.planUpdated && (
                 <div className="flex items-center gap-2" style={{ color: 'var(--rc-good)' }}>
                   <CheckCircle2 className="w-4 h-4" />
@@ -354,7 +340,7 @@ export default function AskCoachPage() {
               {adjustmentResult.warnings && adjustmentResult.warnings.length > 0 && (
                 <div className="flex items-start gap-2" style={{ color: 'var(--rc-amber)' }}>
                   <AlertTriangle className="w-4 h-4 mt-0.5" />
-                  <ul className="text-xs space-y-0.5">
+                  <ul className="text-[13px] space-y-0.5">
                     {adjustmentResult.warnings.map((warn, i) => (
                       <li key={i}>{warn}</li>
                     ))}
@@ -372,13 +358,13 @@ export default function AskCoachPage() {
         <div className="flex items-center gap-3 px-6 py-4" style={{ background: 'var(--rc-surface-2)', borderBottom: '1px solid var(--rc-line)' }}>
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center ${loading ? 'animate-pulse' : ''}`}
-            style={{ background: 'linear-gradient(135deg, var(--rc-blue), var(--rc-good))' }}
+            style={{ background: 'var(--rc-blue)' }}
           >
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
             <h3 className="text-[15px] font-bold" style={{ letterSpacing: '-0.01em', color: 'var(--rc-ink)' }}>AI Running Coach</h3>
-            <p className="text-xs" style={{ color: 'var(--rc-ink-4)' }}>Ask about training, pace, recovery, and more.</p>
+            <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>Ask about training, pace, recovery, and more.</p>
           </div>
         </div>
 
@@ -389,7 +375,7 @@ export default function AskCoachPage() {
               <div className="text-center" style={{ color: 'var(--rc-ink-3)' }}>
                 <MessageSquare className="w-12 h-12 mx-auto mb-4" style={{ color: 'var(--rc-ink-4)' }} />
                 <p className="font-medium text-sm">Start a conversation with your coach.</p>
-                <p className="text-xs mt-1" style={{ color: 'var(--rc-ink-4)' }}>Try asking:</p>
+                <p className="text-[13px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>Try asking:</p>
                 <div className="mt-4 space-y-2 max-w-md mx-auto">
                   {[
                     'How should I adjust my easy run pace?',
@@ -423,7 +409,7 @@ export default function AskCoachPage() {
                   {message.role === 'assistant' && (
                     <div
                       className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                      style={{ background: 'linear-gradient(135deg, var(--rc-blue), var(--rc-good))' }}
+                      style={{ background: 'var(--rc-blue)' }}
                     >
                       <Bot className="w-4 h-4 text-white" />
                     </div>
@@ -431,11 +417,11 @@ export default function AskCoachPage() {
                   <div className="max-w-[80%] flex flex-col gap-1.5">
                     {message.role === 'assistant' && message.supervisor && message.supervisor.warnings.some((w) => w.severity !== 'info') && (
                       <div
-                        className="flex flex-wrap items-center gap-1.5 text-[11px] rounded-lg px-2.5 py-1.5"
+                        className="flex flex-wrap items-center gap-1.5 text-[13px] rounded-lg px-2.5 py-1.5"
                         style={{
-                          background: 'oklch(0.96 0.05 75)',
-                          border: '1px solid oklch(0.90 0.08 75)',
-                          color: 'oklch(0.40 0.10 75)',
+                          background: 'var(--rc-amber-soft)',
+                          border: '1px solid var(--rc-amber-soft)',
+                          color: 'var(--rc-amber)',
                         }}
                         title={message.supervisor.warnings.filter(w => w.severity !== 'info').map(w => `${w.code}: ${w.message}`).join('\n')}
                       >
@@ -476,7 +462,7 @@ export default function AskCoachPage() {
                 <div className="flex gap-3 justify-start">
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                    style={{ background: 'linear-gradient(135deg, var(--rc-blue), var(--rc-good))' }}
+                    style={{ background: 'var(--rc-blue)' }}
                   >
                     <Bot className="w-4 h-4 text-white" />
                   </div>

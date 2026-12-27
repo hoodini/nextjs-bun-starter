@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Mountain, Flag, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { fmtDate } from '@/lib/coach/visual-model';
 import { PlanBuildProgress } from '@/components/coach/plan-build-progress';
 import { PlanBuildReport } from '@/components/coach/plan-build-report';
 import type { PlanBuildView } from '@/lib/coach/plan-builder/view';
@@ -277,24 +278,24 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
             {plan ? plan.goal_name : 'No season plan yet'}
           </h3>
           {plan && (
-            <p className="text-[12px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
+            <p className="text-[14px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
               {plan.horizon_weeks} weeks · {plan.phases.length} phases
-              {plan.start_date ? ` · starts ${plan.start_date}` : ''}
-              {plan.race_date ? ` · race ${plan.race_date}` : ''}
+              {plan.start_date ? ` · starts ${fmtDate(plan.start_date)}` : ''}
+              {plan.race_date ? ` · race ${fmtDate(plan.race_date)} ${plan.race_date.slice(0, 4)}` : ''}
               {plan.race_date ? ` (${Math.max(0, Math.ceil((Date.parse(plan.race_date) - Date.now()) / (7 * 24 * 3600 * 1000)))} wk away)` : ''}
               {gradient !== null ? ` · ${gradient.toFixed(1)} m/km` : ''}
               {plan.revision > 1 ? ` · revision ${plan.revision}` : ''}
             </p>
           )}
         </div>
-        <div className="p-2.5 rounded-xl" style={{ background: 'oklch(0.96 0.04 145)', color: 'oklch(0.42 0.14 145)' }}>
+        <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-good-soft)', color: 'var(--rc-good)' }}>
           <Flag className="w-4 h-4" />
         </div>
       </div>
 
       <div className="p-6">
         {plan && plan.rationale && (
-          <p className="text-[13px] leading-relaxed mb-4" style={{ color: 'var(--rc-ink-2)' }}>
+          <p className="text-[14px] leading-relaxed mb-4" style={{ color: 'var(--rc-ink-2)' }}>
             {plan.rationale}
           </p>
         )}
@@ -320,18 +321,18 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
                     className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
                   >
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
+                      <div className="text-[14px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
                         {p.phase_number}. {p.name}
-                        <span className="rc-mono font-normal text-[11px] ml-2" style={{ color: 'var(--rc-ink-4)' }}>
+                        <span className="rc-mono font-normal text-[13px] ml-2" style={{ color: 'var(--rc-ink-4)' }}>
                           {p.weeks}w
                         </span>
                         <PhaseChip status={status} phaseNumber={p.phase_number} />
                       </div>
-                      <div className="text-[12px] truncate" style={{ color: 'var(--rc-ink-3)' }}>{p.focus}</div>
+                      <div className="text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>{p.focus}</div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       {p.weekly_vert_range_m && (
-                        <span className="rc-mono text-[11px] flex items-center gap-1" style={{ color: 'oklch(0.45 0.14 145)' }}>
+                        <span className="rc-mono text-[13px] flex items-center gap-1" style={{ color: 'var(--rc-good)' }}>
                           <Mountain className="w-3 h-3" />
                           {p.weekly_vert_range_m[0]}–{p.weekly_vert_range_m[1]}m
                         </span>
@@ -341,7 +342,7 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
                   </button>
 
                   {open && (
-                    <div className="px-4 pb-4 space-y-2.5 text-[12.5px]" style={{ color: 'var(--rc-ink-2)' }}>
+                    <div className="px-4 pb-4 space-y-2.5 text-[14px]" style={{ color: 'var(--rc-ink-2)' }}>
                       {p.goal && <p><strong>Goal:</strong> {p.goal}{p.why_this_length ? <span style={{ color: 'var(--rc-ink-3)' }}> — {p.why_this_length}</span> : null}</p>}
                       <p><strong>Building:</strong> {p.capability}</p>
                       <BriefList title="KPIs" items={p.kpis?.map((k) => k.label)} />
@@ -349,7 +350,7 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
                       <BriefList title="Don&apos;ts" items={p.avoid} />
                       <BriefList title="Watch for" items={p.watch_for} />
                       {p.handoff && <p><strong>Hands over:</strong> {p.handoff}</p>}
-                      {p.weekly_km_range && <p className="rc-mono text-[11.5px]" style={{ color: 'var(--rc-ink-3)' }}>
+                      {p.weekly_km_range && <p className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
                         {p.weekly_km_range[0]}–{p.weekly_km_range[1]} km/wk
                         {p.long_run_vert_ceiling_m ? ` · long-run vert ceiling ${p.long_run_vert_ceiling_m} m` : ''}
                       </p>}
@@ -357,7 +358,7 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
                           full rather than summarised — a phase advances when
                           these hold, not when its weeks run out. */}
                       <div>
-                        <p className="rc-mono text-[10.5px] uppercase mb-1" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.08em' }}>
+                        <p className="rc-mono text-[13px] mb-1" style={{ color: 'var(--rc-ink-4)' }}>
                           Advances when all of these hold
                         </p>
                         <ul className="space-y-1">
@@ -389,11 +390,11 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
         {!showForm && !generating && (
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {plan && (
-              <button type="button" onClick={() => openForm('adjust')} className="text-[13px] font-medium" style={{ color: 'var(--rc-blue-deep)' }}>
+              <button type="button" onClick={() => openForm('adjust')} className="text-[14px] font-medium" style={{ color: 'var(--rc-blue-deep)' }}>
                 Adjust this season →
               </button>
             )}
-            <button type="button" onClick={() => openForm('new')} className="text-[13px] font-medium" style={{ color: plan ? 'var(--rc-ink-3)' : 'var(--rc-blue-deep)' }}>
+            <button type="button" onClick={() => openForm('new')} className="text-[14px] font-medium" style={{ color: plan ? 'var(--rc-ink-3)' : 'var(--rc-blue-deep)' }}>
               {plan ? 'Design a new season (replaces this one) →' : 'Design a season →'}
             </button>
           </div>
@@ -402,7 +403,7 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
         {showForm && (
           <div className="space-y-3 pt-1">
             {plan && (
-              <p className="text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>
+              <p className="text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
                 {formMode === 'adjust'
                   ? 'The head coach sees this season, where you are in it, and what you want changed — and keeps what was sound. '
                   : ''}
@@ -467,20 +468,20 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
             </Field>
 
             {formMode === 'adjust' && (
-              <label className="flex items-start gap-2 text-[12.5px]" style={{ color: 'var(--rc-ink-2)' }}>
+              <label className="flex items-start gap-2 text-[14px]" style={{ color: 'var(--rc-ink-2)' }}>
                 <input type="checkbox" checked={rebuildPlan} onChange={(e) => setRebuildPlan(e.target.checked)} className="mt-0.5" />
                 <span>Rebuild my current training plan from the new season&apos;s phase 1. Untick to keep the plan you have now; you can build it later from the phase card.</span>
               </label>
             )}
 
-            {error && <p className="text-[12px]" style={{ color: 'oklch(0.5 0.18 25)' }}>{error}</p>}
+            {error && <p className="text-[14px]" style={{ color: 'var(--rc-bad)' }}>{error}</p>}
 
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={generate}
                 disabled={generating || !goalName || !horizonWeeks}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-medium disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40"
                 style={{ background: 'var(--rc-blue)', color: 'white' }}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -489,13 +490,13 @@ export function SeasonPlanPanel({ onLoaded, onPlanBuilt }: {
               <button
                 type="button"
                 onClick={() => setFormMode(null)}
-                className="px-4 py-2 rounded-xl text-[13px] font-medium"
+                className="px-4 py-2 rounded-xl text-[14px] font-medium"
                 style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}
               >
                 Cancel
               </button>
             </div>
-            <p className="text-[11px]" style={{ color: 'var(--rc-ink-4)' }}>
+            <p className="text-[13px]" style={{ color: 'var(--rc-ink-4)' }}>
               The season sets phase targets, KPIs and exit criteria — no daily workouts. Each phase is built as a training plan when it is due. Takes about 6 minutes.
             </p>
           </div>
@@ -511,7 +512,7 @@ const INPUT_STYLE = { background: 'var(--rc-surface)', border: '1px solid var(--
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="rc-mono text-[10.5px] font-medium uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.08em' }}>
+      <label className="rc-mono text-[13px] font-medium " style={{ color: 'var(--rc-ink-3)' }}>
         {label}
       </label>
       {children}
@@ -525,10 +526,10 @@ function PhaseChip({ status, phaseNumber }: { status: SeasonStatusView | null; p
   const active = t.status === 'active';
   return (
     <span
-      className="rc-mono font-normal text-[10px] ml-2 px-1.5 py-0.5 rounded"
+      className="rc-mono font-normal text-[13px] md:ml-2 px-1.5 py-0.5 rounded inline-block whitespace-nowrap"
       style={{ background: active ? 'var(--rc-blue-soft)' : 'var(--rc-surface)', color: active ? 'var(--rc-blue-deep)' : 'var(--rc-ink-4)' }}
     >
-      {t.status.toUpperCase()} · {t.projected ? '~' : ''}{t.start.slice(5)} → {t.end.slice(5)}{t.extensionWeeks ? ` (+${t.extensionWeeks} wk)` : ''}
+      {t.status} · {t.projected ? '~' : ''}{fmtDate(t.start)} → {fmtDate(t.end)}{t.extensionWeeks ? ` (+${t.extensionWeeks} wk)` : ''}
     </span>
   );
 }
@@ -537,7 +538,7 @@ function BriefList({ title, items }: { title: string; items?: string[] }) {
   if (!items?.length) return null;
   return (
     <div>
-      <p className="rc-mono text-[10.5px] uppercase mb-1" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.08em' }}>{title}</p>
+      <p className="rc-mono text-[13px] mb-1" style={{ color: 'var(--rc-ink-4)' }}>{title}</p>
       <ul className="space-y-0.5">{items.map((m, i) => <li key={i}>· {m}</li>)}</ul>
     </div>
   );
@@ -545,7 +546,7 @@ function BriefList({ title, items }: { title: string; items?: string[] }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rc-mono text-[10.5px] uppercase pt-1" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.08em' }}>
+    <p className="rc-mono text-[13px] pt-1" style={{ color: 'var(--rc-ink-4)' }}>
       {children}
     </p>
   );
@@ -565,7 +566,7 @@ function IntakeSummary({ intake }: { intake: NonNullable<SeasonPlan['intake']> }
   const shown = rows.filter(([, v]) => v);
   if (!shown.length) return null;
   return (
-    <div className="rounded-xl p-4 mb-4 text-[12.5px] space-y-1" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
+    <div className="rounded-xl p-4 mb-4 text-[14px] space-y-1" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
       <div className="rc-kicker mb-1">What you told the coach</div>
       {shown.map(([k, v]) => (
         <p key={k}><strong>{k}:</strong> {v}</p>

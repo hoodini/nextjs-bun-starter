@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -220,12 +221,7 @@ export default function IntervalsSyncPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Sync intervals.icu</h1>
-        <p className="text-muted-foreground mt-1">
-          Connect intervals.icu to sync runs and recovery data sourced from Garmin.
-        </p>
-      </div>
+      <PageHeader title="Watch and sync" sub="Runs and recovery come from your Garmin watch through intervals.icu." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Connection */}
@@ -313,7 +309,7 @@ export default function IntervalsSyncPage() {
                         value={athleteIdInput}
                         onChange={(e) => setAthleteIdInput(e.target.value)}
                       />
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-[13px] text-muted-foreground">
                         Leave blank and the key&apos;s own athlete is used. A missing
                         &quot;i&quot; prefix is the usual cause of a 403.
                       </p>
@@ -323,7 +319,7 @@ export default function IntervalsSyncPage() {
                       href="https://intervals.icu/settings"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                      className="inline-flex items-center gap-1 min-h-11 text-sm text-muted-foreground hover:text-foreground"
                     >
                       Find both under Settings → Developer Settings
                       <ExternalLink className="w-3 h-3" />
@@ -374,7 +370,7 @@ export default function IntervalsSyncPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 For filling in history, use the backfill script rather than this — it
                 reports what it would change before writing.
               </p>
@@ -383,7 +379,7 @@ export default function IntervalsSyncPage() {
             <Button
               onClick={handleSync}
               disabled={!connected || syncing}
-              className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white"
+              className="w-full "
             >
               <RefreshCw className={`w-4 h-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? 'Syncing...' : 'Sync Now'}
@@ -414,7 +410,7 @@ export default function IntervalsSyncPage() {
                   )}
 
                   {syncResult.errors && syncResult.errors.length > 0 && (
-                    <ul className="mt-1 text-xs list-disc list-inside">
+                    <ul className="mt-1 text-[13px] list-disc list-inside">
                       {syncResult.errors.slice(0, 3).map((err, i) => <li key={i}>{err}</li>)}
                       {syncResult.errors.length > 3 && <li>...and {syncResult.errors.length - 3} more</li>}
                     </ul>
@@ -447,14 +443,14 @@ export default function IntervalsSyncPage() {
               onDragLeave={handleDragLeave}
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-                dragOver ? 'border-blue-500 bg-blue-500/10' : 'border-muted hover:border-muted-foreground/50'
+                dragOver ? 'border-[var(--rc-blue)] bg-[var(--rc-blue-soft)]' : 'border-muted hover:border-muted-foreground/50'
               }`}
             >
-              <Upload className={`w-12 h-12 mx-auto mb-4 ${dragOver ? 'text-blue-500' : 'text-muted-foreground opacity-50'}`} />
+              <Upload className={`w-12 h-12 mx-auto mb-4 ${dragOver ? 'text-[var(--rc-blue)]' : 'text-muted-foreground opacity-50'}`} />
               <p className="text-muted-foreground mb-2">
                 {dragOver ? 'Drop files here...' : 'Drag and drop FIT files here, or click to browse.'}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 Supports .fit files from Garmin, Wahoo, and other devices.
               </p>
               <input
@@ -487,7 +483,7 @@ export default function IntervalsSyncPage() {
                 <Button
                   onClick={handleUpload}
                   disabled={uploading}
-                  className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white"
+                  className="w-full "
                 >
                   <Upload className={`w-4 h-4 mr-2 ${uploading ? 'animate-pulse' : ''}`} />
                   {uploading ? 'Uploading...' : `Upload ${selectedFiles.length} File${selectedFiles.length !== 1 ? 's' : ''}`}
@@ -507,7 +503,7 @@ export default function IntervalsSyncPage() {
                     </span>
                   ) : null}
                   {uploadResult.errors && uploadResult.errors.length > 0 && (
-                    <ul className="mt-1 text-xs list-disc list-inside">
+                    <ul className="mt-1 text-[13px] list-disc list-inside">
                       {uploadResult.errors.slice(0, 3).map((err, i) => <li key={i}>{err}</li>)}
                       {uploadResult.errors.length > 3 && <li>...and {uploadResult.errors.length - 3} more</li>}
                     </ul>

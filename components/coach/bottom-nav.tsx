@@ -1,257 +1,61 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import {
-  LayoutDashboard,
-  ClipboardList,
-  Calendar,
-  MessageSquare,
-  Menu,
-  BookOpen,
-  FileText,
-} from 'lucide-react';
-import { useState } from 'react';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import { signOut } from 'next-auth/react';
-import { Target, Dumbbell, RefreshCw, Settings, LogOut, ChevronLeft, UtensilsCrossed } from 'lucide-react';
+import { LogOut, Menu, User, UtensilsCrossed } from 'lucide-react';
+import { NAV, prefetchOf } from '@/components/coach/nav-items';
+import { BottomSheet } from '@/components/coach/ui';
 
-// Bottom-tab slots — first four items from the athlete's requested order:
-// Home → Log → Training Plan → Review.
-const mainNavItems = [
-  { href: '/coach', label: 'Home', icon: LayoutDashboard },
-  { href: '/coach/log', label: 'Log', icon: ClipboardList },
-  { href: '/coach/plan', label: 'Plan', icon: Target },
-  { href: '/coach/review', label: 'Review', icon: Calendar },
-];
-
-// "More" sheet — remaining items in the requested order, then a divider,
-// then the secondary pages (Library, Reports).
-const menuItems = [
-  { href: '/coach/ask', label: 'Coach', icon: MessageSquare },
-  { href: '/coach/grocky', label: 'Grocky', icon: Dumbbell },
-  { href: '/coach/strava', label: 'Sync Strava', icon: RefreshCw },
-  { href: '/coach/settings', label: 'Settings', icon: Settings },
-];
-
-const secondaryMenuItems = [
-  { href: '/coach/resources', label: 'Coach Library', icon: BookOpen },
-  { href: '/coach/reports', label: 'Coach Reports', icon: FileText },
-];
-
-export function BottomNav() {
+/** Phone navigation: a slim top bar with the menu, and five tabs at the bottom. */
+export function MobileNav() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const row = 'rc-press flex items-center gap-3.5 w-full min-h-[52px] px-3 rounded-[13px] text-[17px] font-medium';
   return (
-    <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden safe-area-inset-bottom"
-      style={{
-        background: 'var(--rc-paper)',
-        borderTop: '1px solid var(--rc-line)',
-        boxShadow: '0 -2px 10px rgba(14,15,12,0.04)',
-      }}
-    >
-      <div className="flex items-center justify-around h-16 px-2 relative">
-        {mainNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-
+    <>
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between pl-4 pr-1.5 h-[calc(48px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)]" style={{ background: 'var(--rc-paper)' }}>
+        <Brand />
+        <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="grid place-items-center w-11 h-11 rounded-full"><Menu className="w-6 h-6" aria-hidden /></button>
+      </header>
+      <nav aria-label="Main" className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 pb-[env(safe-area-inset-bottom,0px)]" style={{ background: 'var(--rc-surface)', borderTop: '1px solid var(--rc-line)' }}>
+        {NAV.filter((n) => n.tab).map((n) => {
+          const on = pathname === n.href;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="relative flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-all duration-200 min-w-[60px]"
-            >
-              {isActive && (
-                <span
-                  className="absolute -top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
-                  style={{ background: 'var(--rc-blue)' }}
-                />
-              )}
-
-              <div className={cn(
-                'relative p-1.5 rounded-xl transition-all duration-200',
-              )}
-              style={{
-                background: isActive ? 'var(--rc-blue-soft)' : 'transparent',
-              }}>
-                <Icon
-                  className="w-5 h-5 transition-transform duration-200"
-                  style={{
-                    color: isActive ? 'var(--rc-blue)' : 'var(--rc-ink-3)',
-                    transform: isActive ? 'scale(1.1)' : 'scale(1)',
-                  }}
-                />
-              </div>
-
-              <span
-                className="text-[10px] transition-all duration-200"
-                style={{
-                  color: isActive ? 'var(--rc-blue)' : 'var(--rc-ink-3)',
-                  fontWeight: isActive ? 600 : 500,
-                }}
-              >
-                {item.label}
-              </span>
+            <Link key={n.href} href={n.href} prefetch={prefetchOf(n.href)} aria-current={on ? 'page' : undefined}
+              className="flex flex-col items-center justify-center gap-0.5 h-[60px] text-[12px] font-medium" style={{ color: on ? 'var(--rc-ink)' : 'var(--rc-ink-3)' }}>
+              <span className="grid place-items-center w-14 h-8 rounded-full" style={on ? { background: 'var(--rc-orange-soft)', color: '#B8440A' } : undefined}><n.icon className="w-[22px] h-[22px]" aria-hidden /></span>
+              {n.label}
             </Link>
           );
         })}
+      </nav>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title="Menu">
+        <div className="-mx-2">
+          {NAV.filter((n) => !n.tab).map((n) => (
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={pathname === n.href ? 'page' : undefined} className={row} style={pathname === n.href ? { background: 'var(--rc-orange-soft)' } : undefined}>
+              <n.icon className="w-5 h-5" style={{ color: 'var(--rc-ink-3)' }} aria-hidden />{n.label}
+            </Link>
+          ))}
+          <div className="my-2 mx-3" style={{ borderTop: '1px solid var(--rc-line)' }} />
+          <Link href="/caltrack" className={row}><UtensilsCrossed className="w-5 h-5" style={{ color: 'var(--rc-ink-3)' }} aria-hidden />CalTrack</Link>
+          <Link href="/" className={row}><User className="w-5 h-5" style={{ color: 'var(--rc-ink-3)' }} aria-hidden />Portfolio site</Link>
+          <button type="button" onClick={() => signOut({ callbackUrl: '/' })} className={row}><LogOut className="w-5 h-5" style={{ color: 'var(--rc-ink-3)' }} aria-hidden />Sign out</button>
+        </div>
+      </BottomSheet>
+    </>
+  );
+}
 
-        {/* Menu Button */}
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetTrigger asChild>
-            <button
-              className="relative flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-all duration-200 min-w-[60px] active:scale-95"
-            >
-              <div
-                className="relative p-1.5 rounded-xl transition-all duration-200"
-                style={{
-                  background: menuOpen ? 'var(--rc-blue-soft)' : 'transparent',
-                }}
-              >
-                <Menu
-                  className="w-5 h-5 transition-transform duration-200"
-                  style={{
-                    color: menuOpen ? 'var(--rc-blue)' : 'var(--rc-ink-3)',
-                    transform: menuOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-                  }}
-                />
-              </div>
-              <span
-                className="text-[10px] font-medium"
-                style={{ color: menuOpen ? 'var(--rc-blue)' : 'var(--rc-ink-3)' }}
-              >
-                More
-              </span>
-            </button>
-          </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            // Behaviour fixes: previously max-h-[70vh] + no overflow meant
-            // the menu silently truncated on small iPhones (URL bar +
-            // home-indicator eat 30%+ of viewport). Now 85vh, an inner
-            // scroll container, and explicit safe-area padding so every
-            // item is reachable.
-            className="h-auto max-h-[85vh] rounded-t-3xl px-4 pt-0 border-t-0 [&>button]:hidden flex flex-col"
-            style={{
-              background: '#F4F1EA',
-              borderTop: '1px solid rgba(14,15,12,0.08)',
-              boxShadow: '0 -4px 24px rgba(14,15,12,0.10)',
-              paddingBottom: 'max(env(safe-area-inset-bottom), 16px)',
-            }}
-          >
-            <div className="flex justify-center pt-3 pb-2 cursor-pointer shrink-0" onClick={() => setMenuOpen(false)}>
-              <div className="w-10 h-1 rounded-full" style={{ background: 'var(--rc-ink-5)' }} />
-            </div>
-            <SheetHeader className="pb-4 mb-4 shrink-0">
-              <SheetTitle className="text-center text-base font-semibold" style={{ color: '#0E0F0C' }}>Menu</SheetTitle>
-            </SheetHeader>
-            <div className="space-y-2 pb-4 overflow-y-auto flex-1" style={{ WebkitOverflowScrolling: 'touch' }}>
-              {menuItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-4 px-4 py-4 rounded-xl transition-all active:scale-[0.98]"
-                    style={{
-                      background: isActive ? 'rgba(37,99,235,0.08)' : '#FFFFFF',
-                      color: isActive ? '#1D4ED8' : '#0E0F0C',
-                      border: `1px solid ${isActive ? 'rgba(0,0,0,0.04)' : 'rgba(14,15,12,0.08)'}`,
-                    }}
-                  >
-                    <div
-                      className="p-2 rounded-lg"
-                      style={{
-                        background: isActive ? 'rgba(37,99,235,0.08)' : '#FBFAF6',
-                      }}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium text-base">{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              {/* Secondary pages — kept reachable but subordinated */}
-              <div className="my-3" style={{ borderTop: '1px solid rgba(14,15,12,0.08)' }} />
-              {secondaryMenuItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-4 px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-                    style={{
-                      background: isActive ? 'rgba(37,99,235,0.08)' : '#FFFFFF',
-                      color: isActive ? '#1D4ED8' : '#3D3E3A',
-                      border: `1px solid ${isActive ? 'rgba(0,0,0,0.04)' : 'rgba(14,15,12,0.08)'}`,
-                    }}
-                  >
-                    <div className="p-2 rounded-lg" style={{ background: isActive ? 'rgba(37,99,235,0.08)' : '#FBFAF6' }}>
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium text-[15px]">{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              <div className="my-4" style={{ borderTop: '1px solid rgba(14,15,12,0.08)' }} />
-
-              <Link
-                href="/caltrack"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-4 px-4 py-4 rounded-xl transition-all active:scale-[0.98]"
-                style={{ background: '#FFFFFF', color: '#3D3E3A', border: '1px solid rgba(14,15,12,0.08)' }}
-              >
-                <div className="p-2 rounded-lg" style={{ background: '#FBFAF6' }}>
-                  <UtensilsCrossed className="w-5 h-5" />
-                </div>
-                <span className="font-medium text-base">Switch to CalTrack</span>
-              </Link>
-
-              <Link
-                href="/"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-4 px-4 py-4 rounded-xl transition-all active:scale-[0.98]"
-                style={{ background: '#FFFFFF', color: '#3D3E3A', border: '1px solid rgba(14,15,12,0.08)' }}
-              >
-                <div className="p-2 rounded-lg" style={{ background: '#FBFAF6' }}>
-                  <ChevronLeft className="w-5 h-5" />
-                </div>
-                <span className="font-medium text-base">Back to Portfolio</span>
-              </Link>
-
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  signOut({ callbackUrl: '/' });
-                }}
-                className="w-full flex items-center gap-4 px-4 py-4 rounded-xl transition-all active:scale-[0.98]"
-                style={{ background: 'rgba(239,83,80,0.06)', color: '#EF5350', border: '1px solid rgba(239,83,80,0.1)' }}
-              >
-                <div className="p-2 rounded-lg" style={{ background: 'rgba(239,83,80,0.08)' }}>
-                  <LogOut className="w-5 h-5" />
-                </div>
-                <span className="font-medium text-base">Sign Out</span>
-              </button>
-            </div>
-          </SheetContent>
-        </Sheet>
-      </div>
-    </nav>
+/** Three stripes: the Israel Trail blaze. */
+export function Brand() {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <span aria-hidden className="grid grid-rows-3 w-[22px] h-[26px] rounded-[4px] overflow-hidden -rotate-6" style={{ boxShadow: '0 0 0 1px var(--rc-line-2)' }}>
+        <span style={{ background: '#fff' }} /><span style={{ background: 'var(--rc-blue)' }} /><span style={{ background: 'var(--rc-orange)' }} />
+      </span>
+      <span className="rc-display text-[23px]">RunCoach</span>
+    </span>
   );
 }

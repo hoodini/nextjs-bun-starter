@@ -1,11 +1,12 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Dumbbell, Send, Trash2, User, Bot, FileSearch } from 'lucide-react';
+import { Dumbbell, Send, Trash2, User, FileSearch } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '@/lib/db/types';
 
@@ -99,15 +100,7 @@ export default function GrockyBalboaPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="coach-heading text-3xl tracking-tight flex items-center gap-3">
-          <span className="text-4xl">🥊</span>
-          Grocky Balboa
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Your analytical second opinion, powered by Grok. No punches pulled.
-        </p>
-      </div>
+      <PageHeader title="Grocky Balboa" sub="Your second opinion. No punches pulled." />
 
       <Tabs defaultValue="chat" className="space-y-6">
         <TabsList>
@@ -116,12 +109,12 @@ export default function GrockyBalboaPage() {
         </TabsList>
 
         {/* Chat Tab */}
-        <TabsContent value="chat" className="h-[calc(100vh-16rem)]">
-          <Card className="coach-card h-full flex flex-col">
-            <CardHeader className="border-b border-border/50 flex flex-row items-center justify-between">
+        <TabsContent value="chat" className="flex-none h-[calc(100dvh-20rem)] min-h-[340px] md:h-[calc(100dvh-13rem)]">
+          <Card className="coach-card h-full flex flex-col gap-0 py-0 overflow-hidden">
+            <CardHeader className={`border-b border-border/50 flex-row items-center justify-between !py-3 ${messages.length ? 'flex' : 'hidden md:flex'}`}>
               <div>
                 <CardTitle className="coach-heading flex items-center gap-2 text-lg">
-                  <div className={`ai-icon-container w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center ${loading ? 'active ai-pulse' : ''}`}>
+                  <div className={`ai-icon-container w-10 h-10 rounded-xl bg-[var(--rc-ink)] flex items-center justify-center ${loading ? 'active ai-pulse' : ''}`}>
                     <Dumbbell className="w-5 h-5 text-white" />
                   </div>
                   Grocky Balboa
@@ -138,11 +131,11 @@ export default function GrockyBalboaPage() {
               )}
             </CardHeader>
 
-            <CardContent className="flex-1 overflow-y-auto p-4 space-y-4">
+            <CardContent className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {messages.length === 0 ? (
-                <div className="h-full flex items-center justify-center">
+                <div className="min-h-full flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
-                    <Dumbbell className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <Dumbbell className="w-10 h-10 mx-auto mb-3 opacity-50 max-md:hidden" />
                     <p>Ready to give you the straight talk.</p>
                     <p className="text-sm mt-2">Ask about:</p>
                     <div className="mt-4 space-y-2 max-w-md mx-auto">
@@ -172,13 +165,13 @@ export default function GrockyBalboaPage() {
                         }`}
                     >
                       {message.role === 'assistant' && (
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[var(--rc-ink)] flex items-center justify-center shrink-0">
                           <Dumbbell className="w-4 h-4 text-white" />
                         </div>
                       )}
                       <div
                         className={`max-w-[80%] rounded-2xl px-4 py-3 ${message.role === 'user'
-                            ? 'bg-blue-600 text-white'
+                            ? 'bg-[var(--rc-blue)] text-white'
                             : 'bg-muted'
                           }`}
                       >
@@ -193,7 +186,7 @@ export default function GrockyBalboaPage() {
                   ))}
                   {loading && (
                     <div className="flex gap-3 justify-start">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-[var(--rc-ink)] flex items-center justify-center shrink-0">
                         <Dumbbell className="w-4 h-4 text-white" />
                       </div>
                       <div className="bg-muted rounded-2xl px-4 py-3">
@@ -218,7 +211,7 @@ export default function GrockyBalboaPage() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask Grocky..."
                   rows={1}
-                  className="resize-none coach-input-focus"
+                  className="resize-none coach-input-focus min-h-11"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -229,7 +222,7 @@ export default function GrockyBalboaPage() {
                 <Button
                   onClick={handleSend}
                   disabled={!input.trim() || loading}
-                  className="btn-gradient-secondary shrink-0 coach-button-accessible"
+                  className="shrink-0 coach-button-accessible"
                   aria-label="Send message"
                 >
                   <Send className="w-4 h-4" />
@@ -245,8 +238,8 @@ export default function GrockyBalboaPage() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="coach-heading flex items-center gap-2">
-                  <div className={`ai-icon-container p-2 rounded-lg bg-gradient-to-br from-indigo-500/15 to-violet-500/15 ${reviewLoading ? 'active ai-pulse' : ''}`}>
-                    <FileSearch className="w-5 h-5 text-indigo-500" />
+                  <div className={`ai-icon-container p-2 rounded-lg bg-[var(--rc-orange-soft)] ${reviewLoading ? 'active ai-pulse' : ''}`}>
+                    <FileSearch className="w-5 h-5 text-[var(--rc-orange)]" />
                   </div>
                   Training Plan Review
                 </CardTitle>
@@ -264,14 +257,14 @@ export default function GrockyBalboaPage() {
             <CardContent className="space-y-4">
               {!planReview && !reviewLoading && (
                 <div className="empty-state">
-                  <FileSearch className="empty-state-icon text-indigo-500/50" />
+                  <FileSearch className="empty-state-icon " />
                   <p className="font-medium">Get an evidence-based second opinion</p>
                   <p className="text-sm mt-1 mb-4">
                     Grocky will analyze your training plan and provide feedback.
                   </p>
                   <Button
                     onClick={handlePlanReview}
-                    className="btn-gradient-secondary coach-button-accessible"
+                    className="coach-button-accessible"
                   >
                     <Dumbbell className="w-4 h-4 mr-2" />
                     Review My Plan
@@ -280,7 +273,7 @@ export default function GrockyBalboaPage() {
               )}
 
               {reviewLoading && (
-                <div className="space-y-4 p-4 bg-gradient-to-br from-indigo-500/5 to-violet-500/5 rounded-lg">
+                <div className="space-y-4 p-4 bg-[var(--rc-surface-2)] rounded-lg">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-5/6" />
@@ -291,7 +284,7 @@ export default function GrockyBalboaPage() {
 
               {planReview && (
                 <div className="prose dark:prose-invert max-w-none">
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed bg-gradient-to-br from-indigo-500/5 to-violet-500/5 p-4 rounded-lg border border-border/50">
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed bg-[var(--rc-surface-2)] p-4 rounded-lg border border-border/50">
                     {planReview}
                   </div>
                 </div>

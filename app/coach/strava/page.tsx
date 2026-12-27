@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/coach/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -172,12 +173,7 @@ export default function StravaSyncPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Sync Strava</h1>
-        <p className="text-muted-foreground mt-1">
-          Connect your Strava account to sync your running activities.
-        </p>
-      </div>
+      <PageHeader title="Sync Strava" sub="Connect your Strava account to sync your running activities." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Connection Status */}
@@ -270,7 +266,7 @@ export default function StravaSyncPage() {
             <Button
               onClick={handleSync}
               disabled={!connected || syncing}
-              className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white"
+              className="w-full "
             >
               <RefreshCw className={`w-4 h-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? 'Syncing...' : 'Sync Now'}
@@ -316,15 +312,15 @@ export default function StravaSyncPage() {
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
                 dragOver
-                  ? 'border-blue-500 bg-blue-500/10'
+                  ? 'border-[var(--rc-blue)] bg-[var(--rc-blue-soft)]'
                   : 'border-muted hover:border-muted-foreground/50'
               }`}
             >
-              <Upload className={`w-12 h-12 mx-auto mb-4 ${dragOver ? 'text-blue-500' : 'text-muted-foreground opacity-50'}`} />
+              <Upload className={`w-12 h-12 mx-auto mb-4 ${dragOver ? 'text-[var(--rc-blue)]' : 'text-muted-foreground opacity-50'}`} />
               <p className="text-muted-foreground mb-2">
                 {dragOver ? 'Drop files here...' : 'Drag and drop FIT files here, or click to browse.'}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 Supports .fit files from Garmin, Wahoo, and other devices.
               </p>
               <input
@@ -361,7 +357,7 @@ export default function StravaSyncPage() {
                 <Button
                   onClick={handleUpload}
                   disabled={uploading}
-                  className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white"
+                  className="w-full "
                 >
                   <Upload className={`w-4 h-4 mr-2 ${uploading ? 'animate-pulse' : ''}`} />
                   {uploading ? 'Uploading...' : `Upload ${selectedFiles.length} File${selectedFiles.length !== 1 ? 's' : ''}`}
@@ -388,7 +384,7 @@ export default function StravaSyncPage() {
                     </span>
                   ) : null}
                   {uploadResult.errors && uploadResult.errors.length > 0 && (
-                    <ul className="mt-1 text-xs list-disc list-inside">
+                    <ul className="mt-1 text-[13px] list-disc list-inside">
                       {uploadResult.errors.slice(0, 3).map((err, i) => (
                         <li key={i}>{err}</li>
                       ))}

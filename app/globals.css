@@ -246,62 +246,121 @@
 }
 
 /* ========== RUNCOACH DESIGN SYSTEM ========== */
-/* Same editorial language, electric blue accent */
+/* Trail map: fog paper, deep-slate ink, and the Israel Trail's blaze colours
+   (orange, blue, white). Orange marks "you are here"; blue is data and action. */
 .runcoach-theme {
-  --background: #F4F1EA;
-  --foreground: #0E0F0C;
-  --rc-paper: #F4F1EA;
-  --rc-paper-2: #EFEBE2;
+  --rc-paper: #ECEFF1;
+  --rc-paper-2: #E1E6EA;
   --rc-surface: #FFFFFF;
-  --rc-surface-2: #FBFAF6;
-  --rc-ink: #0E0F0C;
-  --rc-ink-2: #3A3B36;
-  --rc-ink-3: #6B6C66;
-  --rc-ink-4: #9C9C95;
-  --rc-ink-5: #C5C4BC;
-  --rc-line: rgba(14, 15, 12, 0.08);
-  --rc-line-2: rgba(14, 15, 12, 0.14);
-  --rc-blue: oklch(0.58 0.17 245);
-  --rc-blue-soft: oklch(0.95 0.04 245);
-  --rc-blue-deep: oklch(0.38 0.14 245);
-  --rc-good: oklch(0.62 0.13 150);
-  --rc-good-soft: oklch(0.95 0.04 150);
-  --rc-bad: oklch(0.62 0.20 25);
-  --rc-amber: oklch(0.72 0.15 75);
-  --rc-purple: oklch(0.55 0.18 305);
-  --rc-shadow-1: 0 1px 0 rgba(14,15,12,0.04), 0 1px 2px rgba(14,15,12,0.04);
-  --rc-shadow-2: 0 1px 0 rgba(14,15,12,0.04), 0 6px 18px -8px rgba(14,15,12,0.10);
-  font-family: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "ss01","ss02","cv11";
+  --rc-surface-2: #F5F7F8;
+  --rc-ink: #12202E;
+  --rc-ink-2: #33424F;
+  --rc-ink-3: #546472;
+  --rc-ink-4: #64727F;
+  --rc-ink-5: #B6C0C9;
+  --rc-line: #DDE3E8;
+  --rc-line-2: #C6CFD7;
+  --rc-blue: #2563C9;
+  --rc-blue-soft: #E1EBFA;
+  --rc-blue-deep: #1A4A9C;
+  --rc-orange: #E8590C;
+  --rc-orange-soft: #FDE8DB;
+  --rc-good: #12805F;
+  --rc-good-soft: #DDF3EA;
+  --rc-bad: #C2352B;
+  --rc-bad-soft: #FBE6E4;
+  --rc-amber: #95600A;
+  --rc-amber-soft: #FBEFD5;
+  --rc-purple: #8A4FD0;
+  --rc-shadow-1: 0 1px 2px rgba(18, 32, 46, 0.05);
+  --rc-shadow-2: 0 10px 28px -14px rgba(18, 32, 46, 0.28);
+  /* shadcn/ui tokens, so its buttons, tabs and cards match */
+  --background: 204 15% 94%;
+  --foreground: 210 44% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 44% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 44% 13%;
+  --primary: 217 69% 47%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 206 20% 93%;
+  --secondary-foreground: 210 44% 13%;
+  --muted: 206 20% 95%;
+  --muted-foreground: 208 15% 39%;
+  --accent: 206 20% 93%;
+  --accent-foreground: 210 44% 13%;
+  --border: 207 19% 89%;
+  --input: 207 17% 81%;
+  --ring: 217 69% 47%;
+  --font-display: var(--font-barlow-condensed), 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-family: var(--font-barlow), 'Barlow', ui-sans-serif, system-ui, sans-serif;
   background: var(--rc-paper);
   color: var(--rc-ink);
   -webkit-font-smoothing: antialiased;
 }
+.runcoach-theme :focus-visible { outline-color: var(--rc-blue); }
 .runcoach-theme .rc-kicker {
-  font-family: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--rc-ink-3);
 }
-.runcoach-theme .rc-card {
-  background: var(--rc-surface);
-  border: 1px solid var(--rc-line);
-  border-radius: 20px;
-  box-shadow: var(--rc-shadow-1);
-}
+.runcoach-theme .rc-card,
 .runcoach-theme .rc-stat {
   background: var(--rc-surface);
-  border: 1px solid var(--rc-line);
-  border-radius: 20px;
-  padding: 20px 22px 22px;
+  border-radius: 18px;
   box-shadow: var(--rc-shadow-1);
 }
-.runcoach-theme .rc-mono {
-  font-family: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+.runcoach-theme .rc-stat { padding: 18px 20px; }
+.runcoach-theme .rc-mono { font-variant-numeric: tabular-nums; }
+.runcoach-theme .rc-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
 }
+.runcoach-theme .coach-heading { background: none; -webkit-text-fill-color: currentColor; font-family: inherit; }
+/* Thumbs need 44px, whatever the component library's default is. */
+@media (max-width: 767px) {
+  .runcoach-theme :where(button, select, input:not([type='range'], [type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) { min-height: 44px; }
+  .runcoach-theme [role='tablist'] { height: auto; }
+}
+/* Library tabs: the chosen one is the white one. */
+.runcoach-theme [data-slot='tabs-list'] { background: var(--rc-paper-2); }
+.runcoach-theme [data-slot='tabs-trigger'][data-state='active'] { background: var(--rc-surface); }
+/* A pressable row, tile or day cell */
+.runcoach-theme .rc-press { cursor: pointer; transition: background-color 120ms, transform 120ms; }
+.runcoach-theme .rc-press:active { transform: scale(0.985); }
+@media (hover: hover) { .runcoach-theme .rc-press:hover { background-color: var(--rc-surface-2); } }
+.rc-skeleton { background: var(--rc-paper-2); border-radius: 18px; }
+
+/* Bottom sheet on a phone, side panel on a desktop. Native <dialog>. */
+.rc-sheet { border: 0; padding: 0; color: inherit; background: var(--rc-surface); max-width: none; max-height: none; }
+.rc-sheet[open] { display: flex; flex-direction: column; }
+.rc-sheet:modal { overscroll-behavior: contain; }
+.rc-sheet::backdrop { background: rgba(18, 32, 46, 0.45); overflow: hidden; overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  .rc-sheet { inset: auto 0 0 0; margin: 0; width: 100%; max-height: 88dvh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (min-width: 768px) {
+  .rc-sheet { inset: 0 0 0 auto; margin: 0; width: 440px; height: 100dvh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rc-skeleton { animation: rc-pulse 1.6s ease-in-out infinite; }
+  .rc-sheet[open] { animation: rc-sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .rc-sheet[open]::backdrop { animation: rc-fade 200ms ease-out; }
+  /* The one staged moment: the route is walked up to today, then the marker lands. */
+  .rc-route { animation: rc-reveal 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) 150ms backwards; }
+  .rc-marker { animation: rc-land 420ms cubic-bezier(0.2, 1.3, 0.4, 1) 1000ms backwards; }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .rc-sheet[open] { animation-name: rc-sheet-side; }
+}
+@keyframes rc-pulse { 50% { opacity: 0.55; } }
+@keyframes rc-fade { from { opacity: 0; } }
+@keyframes rc-sheet-up { from { transform: translateY(100%); } }
+@keyframes rc-sheet-side { from { transform: translateX(100%); } }
+@keyframes rc-reveal { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes rc-land { from { opacity: 0; transform: translateY(-14px); } }
 
 /* ========================================
    GLASS MORPHISM UTILITIES - YUV.AI
@@ -932,58 +991,6 @@ html {
   justify-content: center;
 }
 
-/* Workout Type Tags with Icons */
-.workout-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.workout-tag-easy {
-  background: hsl(142 71% 45% / 0.15);
-  color: hsl(142 71% 35%);
-}
-
-.workout-tag-tempo {
-  background: hsl(45 93% 47% / 0.15);
-  color: hsl(45 93% 35%);
-}
-
-.workout-tag-interval {
-  background: hsl(0 84% 60% / 0.15);
-  color: hsl(0 84% 45%);
-}
-
-.workout-tag-long {
-  background: hsl(217 91% 60% / 0.15);
-  color: hsl(217 91% 45%);
-}
-
-.dark .workout-tag-easy {
-  background: hsl(142 71% 45% / 0.2);
-  color: hsl(142 71% 65%);
-}
-
-.dark .workout-tag-tempo {
-  background: hsl(45 93% 47% / 0.2);
-  color: hsl(45 93% 65%);
-}
-
-.dark .workout-tag-interval {
-  background: hsl(0 84% 60% / 0.2);
-  color: hsl(0 84% 65%);
-}
-
-.dark .workout-tag-long {
-  background: hsl(217 91% 60% / 0.2);
-  color: hsl(217 91% 70%);
-}
 
 /* Gradient Progress Bar */
 .progress-gradient {
@@ -1125,17 +1132,6 @@ html {
   border: 1px solid hsl(var(--border));
 }
 
-/* Workout Type Tags with Icons for Accessibility */
-.workout-tag-rest {
-  background: hsl(240 5% 65% / 0.15);
-  color: hsl(240 5% 45%);
-}
-
-.dark .workout-tag-rest {
-  background: hsl(240 5% 65% / 0.2);
-  color: hsl(240 5% 75%);
-}
-
 /* Week Navigation Buttons */
 .week-nav-button {
   min-width: 44px;
@@ -1156,20 +1152,6 @@ html {
   box-shadow:
     0 0 0 2px hsl(var(--background)),
     0 0 0 4px hsl(var(--primary));
-}
-
-/* Training Plan Week Card */
-.week-workout-card {
-  padding: 16px;
-  border-radius: var(--radius);
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  transition: all 0.2s ease;
-}
-
-.week-workout-card:hover {
-  border-color: hsl(var(--primary) / 0.3);
-  box-shadow: 0 2px 8px hsl(var(--primary) / 0.1);
 }
 
 /* Primary Gradient Button */
@@ -1263,22 +1245,6 @@ html {
     0 10px 15px -3px rgb(0 0 0 / 0.1),
     0 4px 6px -4px rgb(0 0 0 / 0.1),
     0 0 0 1px hsl(var(--primary) / 0.2);
-}
-
-/* Pulse animation for TODAY badge */
-.pulse-badge {
-  animation: pulse-badge 2s ease-in-out infinite;
-}
-
-@keyframes pulse-badge {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.02);
-  }
 }
 
 /* ========== STAT CARD COLOR CODING ========== */
@@ -1567,17 +1533,6 @@ html {
 .strength-exercise-card:hover {
   background: hsl(var(--muted) / 0.5);
   border-color: hsl(280 65% 60% / 0.3);
-}
-
-/* Workout type tag for strength */
-.workout-tag-strength {
-  background: hsl(280 65% 60% / 0.15);
-  color: hsl(280 65% 50%);
-}
-
-.dark .workout-tag-strength {
-  background: hsl(280 65% 60% / 0.2);
-  color: hsl(280 65% 70%);
 }
 
 /* Strength section separator */

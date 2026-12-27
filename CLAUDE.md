@@ -91,6 +91,7 @@ app/
 │   ├── ask/page.tsx                  # Ask Coach (Claude chat)
 │   ├── grocky/page.tsx              # Grocky Balboa (Grok second opinion)
 │   ├── reports/page.tsx             # Coach reports history (list + detail)
+│   ├── trends/page.tsx              # Trends: body and training charts
 │   ├── strava/page.tsx              # Strava connection management
 │   ├── strava/callback/page.tsx     # Strava OAuth callback
 │   └── settings/page.tsx            # User settings
@@ -550,7 +551,12 @@ Wired into `chat/ask`, `review/analyze`, and the plan builder. Each route return
 
 **Security:** CSP headers in `next.config.ts`, RLS on all tables, service role key for API routes, `CRON_SECRET` for cron endpoints.
 
-**RunCoach Design System:** Custom CSS variables (`--rc-ink`, `--rc-blue`, `--rc-surface`, etc.) in `globals.css`. Dark cards with radial gradients for AI content. Editorial typography with serif italics.
+**RunCoach interface (2026-12-27).** Trail-map look: fog paper, ink, blue for data, orange ONLY for "you are here / today". Tokens (`--rc-*`), `.rc-display`, `.rc-card`, `.rc-press`, `.rc-sheet` live under `.runcoach-theme` in `globals.css`; fonts in `app/coach/fonts.ts`. No hard-coded colours or gradients in coach pages.
+- **The theme class is also put on `<body>`** (`coach-session.tsx`) because Radix sheets, selects and menus render there. Without it every token inside them is empty: the phone feedback sheet had a white Save button on white.
+- **Screens:** home (`components/coach/dashboard.tsx`, season climb drawn as a ridge in `season-hero.tsx`), `/coach/plan` (tabs Calendar / Season / New plan; `plan-calendar.tsx` month + week, planned vs done, day sheet in `session-detail.tsx`), `/coach/trends` (sleep, HRV, resting HR, battery, fitness, volume, climb, zones). Phone navigation: five tabs + menu sheet (`nav-items.ts`).
+- **Data:** `lib/coach/visual-data.ts` (reads) and `visual-model.ts` (pure, tested). Null stays null: a missing night is a gap in the line, never 0. Charts are hand-written SVG in `charts.tsx`, no library.
+- **Weekly review shows the calendar week (Sun-Sat)**, the same runs the scorecard and the analysis read; it used to list a rolling 7 days under that week's label.
+- **Checking the interface:** `bun run ui:demo` serves the app on http://localhost:3210 with an invented athlete and a mock database (`scripts/ui-check/`; no real data or keys, `DEMO_SCENARIO=empty` = new account, `--prod` = last build, which must be built with `demoEnv`). `bun run ui:check --sizes phone,small,desktop` opens every page, tab, sheet and menu in Chrome, saves screenshots to `ui-shots/` (git-ignored) and fails on page errors, sideways scroll, text under 11px and phone tap targets under 40px. `bun run ui:speed` measures paint times on a throttled phone. The dev server can serve stale CSS after edits: check against a build. LOOK at the screenshots; the checker cannot see an invisible button.
 
 ### Claude connector (MCP), 2026-12-11
 

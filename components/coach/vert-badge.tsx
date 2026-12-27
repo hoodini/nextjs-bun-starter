@@ -34,8 +34,8 @@ export function VertBadge({
     if (!showAbsent) return null;
     return (
       <span
-        className={`rc-mono text-[10px] uppercase ${className}`}
-        style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.06em' }}
+        className={`rc-mono text-[13px] ${className}`}
+        style={{ color: 'var(--rc-ink-4)' }}
         title="No elevation recorded for this run — not the same as flat terrain."
       >
         no elev
@@ -49,8 +49,8 @@ export function VertBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rc-mono text-[11px] ${className}`}
-      style={{ color: unprecedented ? 'oklch(0.45 0.16 145)' : 'var(--rc-ink-3)' }}
+      className={`inline-flex items-center gap-1 rc-mono text-[13px] ${className}`}
+      style={{ color: unprecedented ? 'var(--rc-good)' : 'var(--rc-ink-3)' }}
       title={
         vpk === null
           ? `${Math.round(gainM)} m climbed`

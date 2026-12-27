@@ -76,13 +76,13 @@ export function RunDataEditor({ run, onSaved }: { run: Run; onSaved: (run: Run) 
   return (
     <div className="rounded-xl p-3.5 space-y-3" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[12.5px]" style={{ color: 'var(--rc-ink-2)' }}>
+        <div className="text-[14px]" style={{ color: 'var(--rc-ink-2)' }}>
           <span className="font-medium">{run.is_treadmill ? 'Treadmill · ' : ''}{run.distance_km?.toFixed(1)} km · {Math.round(run.duration_min ?? 0)} min · </span>
-          {typeof run.elevation_gain_m === 'number' ? `${run.elevation_gain_m} m climb` : <span style={{ color: 'oklch(0.55 0.13 60)' }}>climb not measured</span>}
-          {edited && <span className="rc-mono text-[10px] ml-2" style={{ color: 'var(--rc-ink-4)' }}>ENTERED BY YOU</span>}
+          {typeof run.elevation_gain_m === 'number' ? `${run.elevation_gain_m} m climb` : <span style={{ color: 'var(--rc-amber)' }}>climb not measured</span>}
+          {edited && <span className="rc-mono text-[13px] ml-2" style={{ color: 'var(--rc-ink-4)' }}>Entered by you</span>}
         </div>
         {!open && (
-          <button type="button" onClick={() => setOpen(true)} className="text-[12px] font-medium shrink-0" style={{ color: 'var(--rc-blue-deep)' }}>
+          <button type="button" onClick={() => setOpen(true)} className="text-[14px] font-medium shrink-0" style={{ color: 'var(--rc-blue-deep)' }}>
             Treadmill / fix data
           </button>
         )}
@@ -90,7 +90,7 @@ export function RunDataEditor({ run, onSaved }: { run: Run; onSaved: (run: Run) 
 
       {open && (
         <div className="space-y-3">
-          <label className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--rc-ink)' }}>
+          <label className="flex items-center gap-2 text-[14px]" style={{ color: 'var(--rc-ink)' }}>
             <input type="checkbox" checked={treadmill} onChange={(e) => setTreadmill(e.target.checked)} />
             Treadmill session
           </label>
@@ -101,7 +101,7 @@ export function RunDataEditor({ run, onSaved }: { run: Run; onSaved: (run: Run) 
             <Field label="Total climb (m)"><input type="number" step="1" min="0" value={climb} onChange={(e) => setClimb(e.target.value)} placeholder="e.g. 480" className={INPUT} style={INPUT_STYLE} /></Field>
           </div>
 
-          <details className="text-[12px]">
+          <details className="text-[14px]">
             <summary className="cursor-pointer flex items-center gap-1.5" style={{ color: 'var(--rc-ink-3)' }}>
               <Calculator className="w-3.5 h-3.5" /> Work it out from incline, speed and time
             </summary>
@@ -126,19 +126,19 @@ export function RunDataEditor({ run, onSaved }: { run: Run; onSaved: (run: Run) 
             </p>
           </details>
 
-          {error && <p className="text-[12px]" style={{ color: 'oklch(0.5 0.18 25)' }}>{error}</p>}
+          {error && <p className="text-[14px]" style={{ color: 'var(--rc-bad)' }}>{error}</p>}
 
           <div className="flex flex-wrap gap-2 items-center">
             <button type="button" onClick={save} disabled={saving}
-              className="px-3.5 py-2 rounded-xl text-[12.5px] font-medium disabled:opacity-40" style={{ background: 'var(--rc-blue)', color: 'white' }}>
+              className="px-3.5 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40" style={{ background: 'var(--rc-blue)', color: 'white' }}>
               {saving ? 'Saving…' : 'Save run data'}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="px-3.5 py-2 rounded-xl text-[12.5px]" style={{ color: 'var(--rc-ink-3)' }}>
+            <button type="button" onClick={() => setOpen(false)} className="px-3.5 py-2 rounded-xl text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
               Cancel
             </button>
             {edited && (
               <button type="button" onClick={() => send({ action: 'restore' })} disabled={saving}
-                className="inline-flex items-center gap-1 text-[12px] ml-auto" style={{ color: 'var(--rc-ink-3)' }}>
+                className="inline-flex items-center gap-1 text-[14px] ml-auto" style={{ color: 'var(--rc-ink-3)' }}>
                 <RotateCcw className="w-3.5 h-3.5" /> Restore watch data
                 {watch ? ` (${watch.distance_km ?? '?'} km, ${typeof watch.elevation_gain_m === 'number' ? `${watch.elevation_gain_m} m` : 'climb not measured'})` : ''}
               </button>
@@ -153,7 +153,7 @@ export function RunDataEditor({ run, onSaved }: { run: Run; onSaved: (run: Run) 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="rc-mono text-[10px] uppercase" style={{ color: 'var(--rc-ink-3)', letterSpacing: '0.06em' }}>{label}</label>
+      <label className="rc-mono text-[13px] " style={{ color: 'var(--rc-ink-3)' }}>{label}</label>
       {children}
     </div>
   );

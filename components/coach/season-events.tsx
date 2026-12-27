@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trophy, Plus, Sparkles, Trash2, CalendarCheck, Wand2, ExternalLink } from 'lucide-react';
 import { fitRequestText, placeEvent, type SeasonEvent } from '@/lib/coach/season-events';
+import { fmtDate } from '@/lib/coach/visual-model';
 
 interface RunResult {
   id: string;
@@ -187,18 +188,18 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
           <h3 className="text-[18px] font-bold" style={{ letterSpacing: '-0.015em', color: 'var(--rc-ink)' }}>
             Races & events
           </h3>
-          <p className="text-[12px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
+          <p className="text-[14px] mt-0.5" style={{ color: 'var(--rc-ink-3)' }}>
             The coach suggests what kind of race and when; you pick the real event.
           </p>
         </div>
-        <div className="p-2.5 rounded-xl" style={{ background: 'oklch(0.96 0.04 80)', color: 'oklch(0.5 0.13 70)' }}>
+        <div className="p-2.5 rounded-xl" style={{ background: 'var(--rc-amber-soft)', color: 'var(--rc-amber)' }}>
           <Trophy className="w-4 h-4" />
         </div>
       </div>
 
       <div className="p-6 space-y-4">
-        {message && <p className="text-[12.5px]" style={{ color: 'oklch(0.45 0.13 150)' }}>{message}</p>}
-        {error && <p className="text-[12.5px]" style={{ color: 'oklch(0.5 0.18 25)' }}>{error}</p>}
+        {message && <p className="text-[14px]" style={{ color: 'var(--rc-good)' }}>{message}</p>}
+        {error && <p className="text-[14px]" style={{ color: 'var(--rc-bad)' }}>{error}</p>}
 
         {races.length > 0 && (
           <div className="space-y-2">
@@ -210,7 +211,7 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
                 <div key={e.id} className="rounded-xl px-4 py-3" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
+                      <div className="text-[14px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
                         <PriorityChip p={e.priority} /> {e.name}
                         {e.url && (
                           <a href={e.url} target="_blank" rel="noopener noreferrer" className="inline-flex ml-1.5 align-middle" style={{ color: 'var(--rc-ink-4)' }}>
@@ -218,21 +219,21 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
                           </a>
                         )}
                       </div>
-                      <div className="rc-mono text-[11.5px]" style={{ color: 'var(--rc-ink-3)' }}>
-                        {e.event_date}
+                      <div className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
+                        {e.event_date && fmtDate(e.event_date)}
                         {e.distance_km ? ` · ${e.distance_km} km` : ''}
                         {e.elevation_gain_m ? ` · ${e.elevation_gain_m} m` : ''}
                         {inPlan ? ` · plan week ${inPlan.week}` : ''}
                         {e.source === 'coach' ? ' · coach slot' : ''}
                       </div>
-                      {e.purpose && <p className="text-[12px] mt-1" style={{ color: 'var(--rc-ink-3)' }}>{e.purpose}</p>}
+                      {e.purpose && <p className="text-[14px] mt-1" style={{ color: 'var(--rc-ink-3)' }}>{e.purpose}</p>}
                       {e.status === 'done' && (
-                        <p className="text-[12px] mt-1 flex items-center gap-1.5" style={{ color: 'oklch(0.45 0.13 150)' }}>
+                        <p className="text-[14px] mt-1 flex items-center gap-1.5" style={{ color: 'var(--rc-good)' }}>
                           <CalendarCheck className="w-3.5 h-3.5" />
                           {r ? `Done: ${r.distance_km ?? '?'} km${r.duration_min ? ` in ${fmtDuration(r.duration_min)}` : ''}${r.avg_pace_str ? ` · ${r.avg_pace_str}/km` : ''}${r.elevation_gain_m != null ? ` · ${r.elevation_gain_m} m` : ''}${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}` : 'Done'}
                         </p>
                       )}
-                      {e.status === 'skipped' && <p className="text-[12px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>Skipped</p>}
+                      {e.status === 'skipped' && <p className="text-[14px] mt-1" style={{ color: 'var(--rc-ink-4)' }}>Skipped</p>}
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {inPlan && (
@@ -256,22 +257,22 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
 
         {slots.length > 0 && (
           <div className="space-y-2">
-            <p className="rc-mono text-[10.5px] uppercase flex items-center gap-1.5" style={{ color: 'var(--rc-ink-4)', letterSpacing: '0.08em' }}>
+            <p className="rc-mono text-[13px] flex items-center gap-1.5" style={{ color: 'var(--rc-ink-4)' }}>
               <Sparkles className="w-3 h-3" /> Suggested by the head coach — find a real race for each
             </p>
             {slots.map((s) => (
               <div key={s.id} className="rounded-xl px-4 py-3" style={{ border: '1px dashed var(--rc-line)' }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[13px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
+                    <div className="text-[14px] font-semibold" style={{ color: 'var(--rc-ink)' }}>
                       <PriorityChip p={s.priority} />{' '}
                       {s.distance_km ? `${s.distance_km} km` : 'Race'}
                       {s.elevation_gain_m ? ` · ${s.elevation_gain_m} m climbing` : ''}
                     </div>
-                    <div className="rc-mono text-[11.5px]" style={{ color: 'var(--rc-ink-3)' }}>
-                      between {s.window_start} and {s.window_end} · {PRIORITY_HELP[s.priority]}
+                    <div className="rc-mono text-[13px]" style={{ color: 'var(--rc-ink-3)' }}>
+                      between {s.window_start && fmtDate(s.window_start)} and {s.window_end && fmtDate(s.window_end)} · {PRIORITY_HELP[s.priority]}
                     </div>
-                    {s.purpose && <p className="text-[12px] mt-1" style={{ color: 'var(--rc-ink-2)' }}>{s.purpose}</p>}
+                    {s.purpose && <p className="text-[14px] mt-1" style={{ color: 'var(--rc-ink-2)' }}>{s.purpose}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <SmallButton primary disabled={!!busy} onClick={() => startEdit(s)} label="I found one" />
@@ -286,7 +287,7 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
         )}
 
         {races.length === 0 && slots.length === 0 && editing === null && (
-          <p className="text-[12.5px]" style={{ color: 'var(--rc-ink-3)' }}>
+          <p className="text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
             No training races yet. Add one you already have in mind, or adjust the season — the head coach will suggest where races would help.
           </p>
         )}
@@ -294,8 +295,8 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
         {editing !== null ? (
           <div className="rounded-xl p-4 space-y-3" style={{ background: 'var(--rc-surface-2)', border: '1px solid var(--rc-line)' }}>
             {editingSlot?.status === 'suggested' && (
-              <p className="text-[12px]" style={{ color: 'var(--rc-ink-3)' }}>
-                The coach is looking for: {editingSlot.purpose} — ideally between {editingSlot.window_start} and {editingSlot.window_end}.
+              <p className="text-[14px]" style={{ color: 'var(--rc-ink-3)' }}>
+                The coach is looking for: {editingSlot.purpose} — ideally between {editingSlot.window_start && fmtDate(editingSlot.window_start)} and {editingSlot.window_end && fmtDate(editingSlot.window_end)}.
               </p>
             )}
             <div className="grid md:grid-cols-2 gap-3">
@@ -325,16 +326,16 @@ export function SeasonEventsPanel({ plan, refreshKey, onPlanChanged }: {
               <input value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} placeholder="e.g. run it as a long run at Z2, practise poles" className={INPUT} style={INPUT_STYLE} />
             </Field>
             <div className="flex gap-2">
-              <button type="button" onClick={save} disabled={busy === 'save'} className="px-4 py-2 rounded-xl text-[13px] font-medium disabled:opacity-40" style={{ background: 'var(--rc-blue)', color: 'white' }}>
+              <button type="button" onClick={save} disabled={busy === 'save'} className="px-4 py-2 rounded-xl text-[14px] font-medium disabled:opacity-40" style={{ background: 'var(--rc-blue)', color: 'white' }}>
                 {busy === 'save' ? 'Saving…' : 'Save race'}
               </button>
-              <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl text-[13px] font-medium" style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
+              <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl text-[14px] font-medium" style={{ background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}>
                 Cancel
               </button>
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => startEdit(null)} className="inline-flex items-center gap-1.5 text-[13px] font-medium" style={{ color: 'var(--rc-blue-deep)' }}>
+          <button type="button" onClick={() => startEdit(null)} className="inline-flex items-center gap-1.5 text-[14px] font-medium" style={{ color: 'var(--rc-blue-deep)' }}>
             <Plus className="w-3.5 h-3.5" /> Add a race
           </button>
         )}
@@ -354,9 +355,9 @@ function fmtDuration(min: number): string {
 }
 
 function PriorityChip({ p }: { p: string }) {
-  const tone = p === 'A' ? 'oklch(0.5 0.18 25)' : p === 'B' ? 'oklch(0.5 0.13 70)' : 'var(--rc-ink-3)';
+  const tone = p === 'A' ? 'var(--rc-bad)' : p === 'B' ? 'var(--rc-amber)' : 'var(--rc-ink-3)';
   return (
-    <span className="rc-mono text-[10px] px-1.5 py-0.5 rounded mr-1 align-middle" style={{ border: `1px solid ${tone}`, color: tone }}>
+    <span className="rc-mono text-[13px] px-1.5 py-0.5 rounded mr-1 align-middle" style={{ border: `1px solid ${tone}`, color: tone }}>
       {p}
     </span>
   );
@@ -368,7 +369,7 @@ function SmallButton({ label, onClick, disabled, primary, icon }: { label: strin
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium disabled:opacity-40"
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[13px] font-medium disabled:opacity-40"
       style={primary
         ? { background: 'var(--rc-blue)', color: 'white' }
         : { background: 'var(--rc-surface)', border: '1px solid var(--rc-line)', color: 'var(--rc-ink-2)' }}
@@ -384,7 +385,7 @@ const INPUT_STYLE = { background: 'var(--rc-surface)', border: '1px solid var(--
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--rc-ink-3)' }}>{label}</span>
+      <span className="block text-[13px] font-medium mb-1" style={{ color: 'var(--rc-ink-3)' }}>{label}</span>
       {children}
     </label>
   );
